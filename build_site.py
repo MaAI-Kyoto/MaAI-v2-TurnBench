@@ -7,9 +7,10 @@ and the MaAI logo colours. Edit the placeholders in META, then:  python3 build_s
 from pathlib import Path
 
 META = {
-    "authors": "{AUTHORS}",
-    "org": "{ORGANIZATION}",
-    "date": "{DATE}",
+    "authors": "Kazushi Kato &amp; Koji Inoue",
+    "org": "Kyoto University",
+    "date": {"en": "December 10, 2026", "ja": "2026 年 12 月 10 日"},
+    "noindex": True,  # keep search engines away until the page is announced
 }
 
 CSS = """
@@ -361,6 +362,7 @@ def page(t: dict) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+{'<meta name="robots" content="noindex,nofollow">' if META['noindex'] else ''}
 <title>{t['title']}</title>
 <meta name="description" content="{t['tag']}">
 <link rel="icon" href="assets/maai_logo.png">
@@ -372,7 +374,7 @@ def page(t: dict) -> str:
 <h1>MaAI-v2</h1>
 <p class="tag">{t['tag']}</p>
 <p class="who">{META['authors']}</p>
-<p class="who"><span class="org">{META['org']}</span> · {META['date']}</p>
+<p class="who"><span class="org">{META['org']}</span> · {META['date'][t['lang']]}</p>
 <div class="btns">
 <a class="btn primary" href="{LINKS['maai']}">{t['btn_code']}</a>
 <a class="btn" href="{LINKS['turnbench']}">{t['btn_tb']}</a>
