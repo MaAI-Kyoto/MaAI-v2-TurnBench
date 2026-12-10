@@ -217,7 +217,7 @@ one 80&nbsp;ms step takes 28.8&nbsp;ms on average with 4 threads (median 26.9&nb
 real-time factor 0.36) and 41.5&nbsp;ms with a single thread (real-time factor 0.52), measured over 60&nbsp;s of dev audio.</p>
 
 <h2>5. Thresholds</h2>
-<p>Declared thresholds (chosen on dev, best balanced accuracy at +200&nbsp;ms): <b>EOT 0.349</b>, <b>INT 0.293</b>
+<p>Declared thresholds (chosen on dev, best balanced accuracy at +200&nbsp;ms): <b>EOT 0.3492</b>, <b>INT 0.2934</b>
 (dev balanced accuracy 0.800 and 0.783).</p>
 
 <h2>6. Dev results</h2>
@@ -336,7 +336,7 @@ dev の音声 60 秒で測ると、80&nbsp;ms 分の処理は 4 スレッドで�
 実時間比 0.36）、1 スレッドで平均 41.5&nbsp;ms（実時間比 0.52）でした。</p>
 
 <h2>5. しきい値</h2>
-<p>宣言するしきい値は <b>EOT 0.349</b>、<b>INT 0.293</b> です。dev で、+200&nbsp;ms の balanced accuracy が最大になる値を選びました
+<p>宣言するしきい値は <b>EOT 0.3492</b>、<b>INT 0.2934</b> です。dev で、+200&nbsp;ms の balanced accuracy が最大になる値を選びました
 （dev の balanced accuracy はそれぞれ 0.800 と 0.783）。</p>
 
 <h2>6. dev の結果</h2>
