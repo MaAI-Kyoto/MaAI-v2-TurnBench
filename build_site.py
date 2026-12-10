@@ -244,7 +244,7 @@ non-commercial research use). Because of this licence, the fine-tuned weights ar
 <p>このページは、TurnBench v2 への提出モデル <b>MaAI-v2</b> の説明です。<a href="{LINKS['maai']}">MaAI</a> の英語の
 音声活動予測（Voice Activity Projection、VAP）モデルを、TurnBench の学習用データ（otoSpeech-full-duplex-turn-104h）で
 finetune しました。モデルは小さく（凍結した Mimi エンコーダーの上で、学習するパラメータは 450 万）、完全に因果的で、
-通常の MaAI ライブラリ（<code>Maai</code>、80&nbsp;ms ごと）でストリーミングモデルとして動きます。</p>
+MaAI ライブラリの <code>Maai</code> で、80&nbsp;ms ごとにストリーミングで動きます。</p>
 
 <div class="card"><table>
 <tr><th></th><th>dev EOT AUC @ +200 ms</th><th>dev INT AUC @ +200 ms</th></tr>
@@ -255,61 +255,61 @@ finetune しました。モデルは小さく（凍結した Mimi エンコー�
 
 <h2>1. モデル</h2>
 <p>MaAI の VAP の構造に Mimi の音声エンコーダーを組み合わせたモデルです（MaAI の <code>model_type="normal-ver2"</code>）。
-12.5&nbsp;Hz（80&nbsp;ms ごとに 1 回出力）で動き、文脈の長さは 20 秒です。MaAI は、VAP をリアルタイムで連続的に動かす実装です
+12.5&nbsp;Hz（80&nbsp;ms ごとに 1 回出力）で動き、文脈の長さは 20 秒です。MaAI は、VAP をリアルタイムに連続して動かすための実装です
 （<a href="{LINKS['paper_rt']}">Inoue et al., 2024</a>）。</p>
 <ul>
 <li><b>音声エンコーダー</b>：<a href="{LINKS['mimi']}">Mimi</a> のエンコーダー（量子化前の連続表現、512 次元、12.5&nbsp;Hz）。
 凍結しています。話者ごとのチャネルを別々に、ストリーミングで因果的にエンコードします。</li>
-<li><b>VAP の Transformer</b>（学習する部分、450 万パラメータ）：256 次元への線形射影のあと、チャネルごとの自己注意 1 層、
-チャネル間の層 3 層（4 ヘッド）。元の VAP（<a href="{LINKS['paper_vap']}">Ekstedt &amp; Skantze, 2022</a>）と同じ構成です。</li>
-<li><b>出力</b>：VAP の頭（両話者の今後の発話の有無を、0–0.2、0.2–0.6、0.6–1.2、1.2–2.0 秒の 4 区間で表した 256 通りの
-状態の分布）と、話者ごとの VAD の頭。</li>
+<li><b>VAP の Transformer</b>（学習する部分、450 万パラメータ）：256 次元への線形射影のあとに、チャネル内の自己注意層が 1 層、
+チャネル間の層が 3 層（4 ヘッド）続きます。元の VAP（<a href="{LINKS['paper_vap']}">Ekstedt &amp; Skantze, 2022</a>）と同じ構成です。</li>
+<li><b>出力</b>：VAP ヘッド（両話者が今後話すかどうかを 0–0.2、0.2–0.6、0.6–1.2、1.2–2.0 秒の 4 区間で表した、256 通りの
+状態の確率分布）と、話者ごとの VAD ヘッドです。</li>
 </ul>
 @@ARCH@@
 <p><b>初期値</b>：公開されている MaAI の英語モデル（<code>maai-kyoto/vap_en</code> の
 <code>vap_mimi_state_dict_en_12.5hz_20000msec.pt</code>）から始めます。このモデルは MaAI チームが Switchboard コーパス、
 Seamless Interaction、Online Conversation Dataset で学習したものです（<a href="{LINKS['maai_data']}">MaAI のドキュメント</a>を参照）。
-finetune しなくても、dev で 0.855（EOT）/ 0.849（INT）です。</p>
+finetune 前の時点で、dev の AUC は EOT 0.855、INT 0.849 です。</p>
 
-<h2>2. Finetune</h2>
+<h2>2. finetune</h2>
 <ul>
 <li><b>データ</b>：otoSpeech-full-duplex-turn-104h だけ（TurnBench の学習用データ、420 会話）。21 会話（5%）を検証用に
 取り分け、399 会話で学習しました。TurnBench の dev・test の音声やラベルは、学習に一切使っていません。</li>
-<li><b>学習の目標</b>：通常の VAP の目的関数（256 状態の交差エントロピー）と VAD の損失。各話者の発話区間は、データに付いている
+<li><b>損失</b>：VAP の通常の損失（256 状態の交差エントロピー）と VAD の損失です。各話者の発話区間は、データに付いている
 SRT のアノテーションから作りました。発声のラベル（ターン、相槌、割り込み、フィラー、笑いなど）の区間を発話とし、
 Channel Bleed、Non-Speech Noise、Awkward Silence は発話としていません。</li>
-<li><b>入力</b>：2 チャネル・16&nbsp;kHz の音声を 20 秒ずつ（19 秒ずらし）。データ拡張として、ランダムな音量の変更と、
-ランダムな話者の入れ替えを使いました。</li>
-<li><b>最適化</b>：AdamW、学習率 3e-5、バッチ 16、Mimi は凍結、検証 loss に対する ReduceLROnPlateau。5 エポック学習し
-（GPU 1 枚で 1 エポック約 20 分）、検証 loss は 3 エポック目が最小でした。</li>
-<li><b>最終的な重み</b>：同じ run の 0〜3 エポックの重みの平均（checkpoint averaging）。範囲は、otoSpeech の検証 loss が
-最小になったエポックまでです。大きさも計算量も、1 つのチェックポイントと同じ 1 つのモデルです。エポックや学習の設定を決めるのに、
-TurnBench の dev は使っていません。</li>
+<li><b>入力</b>：2 チャネル・16&nbsp;kHz の音声から、20 秒の区間を 19 秒ずつずらして切り出しました。データ拡張として、音量をランダムに
+変え、話者をランダムに入れ替えました。</li>
+<li><b>最適化</b>：AdamW（学習率 3e-5、バッチ 16）で、検証損失を見て学習率を下げる ReduceLROnPlateau を使いました。Mimi は凍結です。
+5 エポック学習し（GPU 1 枚で 1 エポック約 20 分）、検証損失は 3 エポック目が最小でした。</li>
+<li><b>最終的な重み</b>：同じ学習の 0〜3 エポックの重みを平均しました（checkpoint averaging）。範囲は、otoSpeech の検証損失が
+最小になったエポックまでです。平均しても 1 つのモデルで、大きさも計算量も単一のチェックポイントと同じです。エポックや学習の設定を
+決めるのに、TurnBench の dev は使っていません。</li>
 </ul>
-<p>TurnBench の dev の点数は最初の 1 エポックで上がりきり（EOT 0.855 → 0.870）、そのあとは横ばいです。一方、otoSpeech の
-検証 loss はわずかに下がり続けます。</p>
+<p>TurnBench の dev の AUC は最初の 1 エポックでほぼ上がりきり（EOT 0.855 → 0.870）、そのあとは横ばいです。一方、otoSpeech の
+検証損失はわずかに下がり続けます。</p>
 <div class="charts">
-<div class="chart"><h4>otoSpeech-104h の VAP loss</h4><div class="legend"><i style="background:var(--blue)"></i>学習（エポック平均）<i style="background:var(--gold)"></i>検証（取り分けた 21 会話）</div><div id="chart-loss"></div></div>
+<div class="chart"><h4>otoSpeech-104h の VAP 損失</h4><div class="legend"><i style="background:var(--blue)"></i>学習（エポック平均）<i style="background:var(--gold)"></i>検証（取り分けた 21 会話）</div><div id="chart-loss"></div></div>
 <div class="chart"><h4>TurnBench v2 dev の AUC（+200 ms）</h4><div class="legend"><i style="background:var(--blue)"></i>EOT<i style="background:var(--gold)"></i>INT<i class="dash"></i>finetune 前（EOT 0.855、INT 0.849） · ◆ 提出モデル</div><div id="chart-auc"></div></div>
 </div>
 <noscript><figure><img src="assets/learning_curve.png" alt="学習曲線"></figure></noscript>
 <p class="note">点にマウスを乗せると値が表示されます。</p>
-<script>window.CHART_LABELS={{epoch:"エポック",avg:"0〜3 エポックの重み平均（提出）",avgShort:"平均 0–3",train:"学習",val:"検証",zsEot:"EOT（FT 前）",zsInt:"INT（FT 前）",lossTitle:"エポックごとの otoSpeech の VAP loss",aucTitle:"エポックごとの TurnBench dev の AUC"}};</script>
+<script>window.CHART_LABELS={{epoch:"エポック",avg:"0〜3 エポックの重み平均（提出）",avgShort:"平均 0–3",train:"学習",val:"検証",zsEot:"EOT（FT 前）",zsInt:"INT（FT 前）",lossTitle:"エポックごとの otoSpeech の VAP 損失",aucTitle:"エポックごとの TurnBench dev の AUC"}};</script>
 
 <h2>3. VAP の出力から TurnBench の確率へ</h2>
 <p>TurnBench は、各話者 <i>s</i> について「<i>s</i> のターンが終わる確率」（EOT）と「<i>s</i> が発話権を取る確率」（INT）を
-求めます。どちらも VAP の出力からそのまま読み取ります（追加の識別器や校正は使いません）。</p>
+求めます。どちらも VAP の出力からそのまま読み取ります（識別器の追加や確率の校正はしていません）。</p>
 <ul>
-<li><b>話者 <i>s</i> の EOT</b> ＝ <i>相手</i> の <code>p_future</code>：VAP の頭が示す、0.6–2.0 秒先の区間で話しているのが
-相手である確率（MaAI の <code>p_future</code>）。</li>
-<li><b>話者 <i>s</i> の INT</b> ＝ <i>s</i> 本人の、遠い 2 区間（0.6–2.0 秒先）での発話確率の平均。256 状態について
-<i>s</i> が話している確率を足し合わせたもの（MaAI の <code>p_bins</code>）です。</li>
+<li><b>話者 <i>s</i> の EOT</b> ＝ <i>相手</i>の <code>p_future</code>：0.6–2.0 秒先の区間で話しているのが相手である確率で、
+VAP ヘッドの出力から求めます（MaAI の <code>p_future</code>）。</li>
+<li><b>話者 <i>s</i> の INT</b> ＝ <i>s</i> 本人が遠い 2 区間（0.6–2.0 秒先）で話している確率の平均：256 状態のうち
+<i>s</i> が話している状態の確率を足し合わせて求めます（MaAI の <code>p_bins</code>）。</li>
 </ul>
-<p>値が大きいほど「交代しやすい」（EOT）、「割り込みらしい」（INT）を意味します。この対応は、finetune 前のモデルを使い、
+<p>値が大きいほど、交代が起きやすい（EOT）、割り込みである（INT）ことを表します。この対応は、finetune 前のモデルを使って、
 タスクごとに 6 つの候補から dev で選びました。finetune 後も候補の順位は変わりません。TurnBench の VAP ベースラインと同じく
 近い未来（<code>p_now</code>、0–0.6 秒先）を使うと、同じモデルで 0.838（EOT）/ 0.781（INT）になります。</p>
-<p><b>フレームの対応</b>：MaAI は 80&nbsp;ms ごとに予測します。時刻 <i>t</i> までの音声で行った予測を、<i>t</i> で終わる
-フレームに書き込みます（フレーム <i>i</i> ＝ [<i>i</i>/12.5, (<i>i</i>+1)/12.5)）。フレーム 0 にはまだ予測がないので 0.5 にし、
+<p><b>フレームとの対応</b>：MaAI は 80&nbsp;ms ごとに予測します。時刻 <i>t</i> までの音声による予測を、<i>t</i> で終わる
+フレームの値にします（フレーム <i>i</i> ＝ [<i>i</i>/12.5, (<i>i</i>+1)/12.5)）。フレーム 0 にはまだ予測がないので 0.5 にし、
 最後の予測より後ろのフレームには最後の値を入れます。</p>
 
 <h2>4. 因果性</h2>
@@ -318,7 +318,7 @@ TurnBench の dev は使っていません。</li>
 <li>48&nbsp;kHz の音声を、因果的な FIR フィルタ（<code>scipy.signal.resample_poly</code> と同じ折り返し防止フィルタを因果的に
 かけたもの：先読みなし、遅れ 0.625&nbsp;ms）で 16&nbsp;kHz にしてから MaAI に入れます。MaAI は Mimi 用に 24&nbsp;kHz へ因果的に
 変換し、Mimi と VAP の Transformer をストリーミング（KV キャッシュ、文脈 20 秒）で動かします。</li>
-<li>MaAI のオフライン一括処理の API（<code>MaaiBatch</code>）を使いました。これはリアルタイムの <code>Maai</code> と同じ出力を
+<li>推論には、MaAI の録音済み音声用の一括処理 API（<code>MaaiBatch</code>）を使いました。リアルタイムの <code>Maai</code> と同じ出力を
 フレームごとに再現します（最大の差は約 5e-5）。同じモデルは <code>Maai(..., local_model=...)</code> でそのままリアルタイムに
 動かせます。</li>
 </ul>
@@ -331,7 +331,7 @@ dev の音声 60 秒で測ると、80&nbsp;ms 分の処理は 4 スレッドで�
 実時間比 0.36）、1 スレッドで平均 41.5&nbsp;ms（実時間比 0.52）でした。</p>
 
 <h2>5. しきい値</h2>
-<p>宣言するしきい値（dev で、+200&nbsp;ms の balanced accuracy が最大になる値）：<b>EOT 0.349</b>、<b>INT 0.293</b>
+<p>宣言するしきい値は <b>EOT 0.349</b>、<b>INT 0.293</b> です。dev で、+200&nbsp;ms の balanced accuracy が最大になる値を選びました
 （dev の balanced accuracy はそれぞれ 0.800 と 0.783）。</p>
 
 <h2>6. dev の結果</h2>
@@ -344,7 +344,7 @@ dev の音声 60 秒で測ると、80&nbsp;ms 分の処理は 4 スレッドで�
 非商用の研究利用に限る）。このライセンスのため、finetune した重みは公開しません。</li>
 <li>評価：TurnBench v2 の dev・test（<a href="{LINKS['tb_dev']}">mundo-ai/turn-benchmark-dev</a>、
 <a href="{LINKS['tb_test']}">mundo-ai/turn-benchmark-test</a>）。</li>
-<li>事前学習済みモデルとコード：<a href="{LINKS['maai']}">MaAI</a>。Mimi は Kyutai によるものです。</li>
+<li>事前学習済みモデルとコード：<a href="{LINKS['maai']}">MaAI</a>。Mimi は Kyutai が公開しているモデルです。</li>
 </ul>
 
 <h2>参考文献</h2>
@@ -387,7 +387,7 @@ def page(t: dict) -> str:
 {stats}
 </section>
 {t['body'].replace('@@ARCH@@', arch(t['lang']))}
-<footer>MaAI-v2 · TurnBench v2 submission · <a href="{LINKS['maai']}">MaAI</a></footer>
+<footer>MaAI-v2 · {"TurnBench v2 への提出" if t["lang"] == "ja" else "TurnBench v2 submission"} · <a href="{LINKS['maai']}">MaAI</a></footer>
 </main>
 {CHART_JS}
 </body>
@@ -404,8 +404,8 @@ def arch(lang):
                  lgf="frozen", lgt="trained (4.5 M)", lgo="TurnBench outputs"),
       "ja": dict(a1="話者 1 の音声", a2="話者 2 の音声", hz="16 kHz・因果的", mimi="Mimi エンコーダー", mimis="凍結・12.5 Hz・512 次元",
                  proj="線形 512→256", ch="チャネル内 ×1", chs="Transformer・因果的", chs2="Transformer（共有）", sh="（共有）",
-                 cross="チャネル間 ×3", crs="Transformer・4 ヘッド・20 秒", vap="VAP の頭", vaps="256 状態 × 未来 4 区間",
-                 vad="VAD の頭", vads="話者ごと", eot="EOT(s) ＝ 相手の p_future", int_="INT(s) ＝ 本人の 0.6–2 秒の発話",
+                 cross="チャネル間 ×3", crs="Transformer・4 ヘッド・20 秒", vap="VAP ヘッド", vaps="256 状態 × 未来 4 区間",
+                 vad="VAD ヘッド", vads="話者ごと", eot="EOT(s) ＝ 相手の p_future", int_="INT(s) ＝ 本人の 0.6–2 秒の発話",
                  lgf="凍結", lgt="学習（450 万）", lgo="TurnBench の出力"),
     }[lang]
     def box(x, y, w, h, t, sub="", cls=""):
