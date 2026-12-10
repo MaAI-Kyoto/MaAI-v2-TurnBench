@@ -236,7 +236,7 @@ non-commercial research use). Because of this licence, the fine-tuned weights ar
 "ja": dict(
     lang="ja", file="ja.html", other="index.html", other_label="English",
     title="MaAI-v2：TurnBench v2 に向けた軽量なリアルタイム VAP モデル",
-    tag="リアルタイムのターンテイキングのための、軽量で完全に因果的な音声活動予測（VAP）モデルを、TurnBench v2 に向けて finetune しました。",
+    tag="TurnBench v2 に向けて finetune した、リアルタイムのターンテイキングのための軽量で完全に因果的な音声活動予測（VAP）モデル",
     btn_code="コード（MaAI）", btn_tb="TurnBench", btn_lb="リーダーボード",
     stats=[("0.871", "dev EOT AUC @ +200 ms", ""), ("0.852", "dev INT AUC @ +200 ms", ""),
            ("450 万", "学習するパラメータ（Mimi は凍結）", "gold"), ("29 ms", "80 ms ごとの処理時間（CPU・4 スレッド）", "gold")],
