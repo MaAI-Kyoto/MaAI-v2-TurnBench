@@ -108,9 +108,15 @@ Interspeech, 2022. <a href="{LINKS['paper_vap']}">arXiv:2205.09812</a></li>
 </ol>"""
 
 DEV_TABLE = """<div class="card"><table>
-<tr><th></th><th>+0 ms</th><th>+200 ms</th><th>+500 ms</th></tr>
-<tr><td>EOT</td><td>0.851</td><td><b>0.871</b></td><td>0.872</td></tr>
-<tr><td>INT</td><td>0.682</td><td><b>0.852</b></td><td>0.928</td></tr>
+<tr><th></th><th>+0 ms</th><th>+200 ms</th><th>+500 ms</th><th>bal. acc. @ +200 ms</th></tr>
+<tr><td>EOT</td><td>0.851</td><td><b>0.871</b></td><td>0.872</td><td>0.800</td></tr>
+<tr><td>INT</td><td>0.682</td><td><b>0.852</b></td><td>0.928</td><td>0.783</td></tr>
+</table></div>"""
+
+TEST_TABLE = """<div class="card"><table>
+<tr><th></th><th>+0 ms</th><th>+200 ms</th><th>+500 ms</th><th>bal. acc. @ +200 ms</th></tr>
+<tr><td>EOT</td><td>0.853</td><td><b>0.885</b></td><td>0.880</td><td>0.819</td></tr>
+<tr><td>INT</td><td>0.710</td><td><b>0.871</b></td><td>0.932</td><td>0.795</td></tr>
 </table></div>"""
 
 T = {
@@ -119,7 +125,7 @@ T = {
     title="MaAI-v2: a lightweight real-time VAP model on TurnBench v2",
     tag="A lightweight, strictly causal Voice Activity Projection model for real-time turn-taking, fine-tuned for TurnBench v2.",
     btn_code="Code (MaAI)", btn_tb="TurnBench", btn_lb="Leaderboard",
-    stats=[("0.871", "dev EOT AUC @ +200 ms", ""), ("0.852", "dev INT AUC @ +200 ms", ""),
+    stats=[("0.885", "test EOT AUC @ +200 ms", ""), ("0.871", "test INT AUC @ +200 ms", ""),
            ("4.5 M", "trainable parameters (Mimi frozen)", "gold"), ("29 ms", "per 80 ms step on one CPU (4 threads)", "gold")],
     body=f"""
 <p>This page describes our TurnBench v2 submission, <b>MaAI-v2</b>: the English Voice Activity Projection (VAP) model of
@@ -128,13 +134,13 @@ The model is small (4.5&nbsp;M trainable parameters on top of a frozen Mimi enco
 streaming model through the standard MaAI library (<code>Maai</code>, 80&nbsp;ms steps).</p>
 
 <div class="card"><table>
-<tr><th></th><th>dev EOT AUC @ +200 ms</th><th>dev INT AUC @ +200 ms</th></tr>
-<tr class="ours"><td>MaAI-v2 (this submission)</td><td>0.871</td><td>0.852</td></tr>
-<tr><td>MaAI English VAP (public model, no fine-tuning)</td><td>0.855</td><td>0.849</td></tr>
-<tr><td>VAP baseline (TurnBench paper)</td><td>0.804</td><td>0.760</td></tr>
+<tr><th></th><th>test EOT</th><th>test INT</th><th>dev EOT</th><th>dev INT</th></tr>
+<tr class="ours"><td>MaAI-v2 (this submission)</td><td>0.885</td><td>0.871</td><td>0.871</td><td>0.852</td></tr>
+<tr><td>MaAI English VAP (public model, no fine-tuning)</td><td>–</td><td>–</td><td>0.855</td><td>0.849</td></tr>
+<tr><td>VAP baseline (TurnBench paper)</td><td>0.822</td><td>0.801</td><td>0.804</td><td>0.760</td></tr>
 </table></div>
-<p class="note">All numbers on this page are on the public TurnBench v2 dev set. Test-set scores will be added once they appear on the
-<a href="{LINKS['leaderboard']}">leaderboard</a>.</p>
+<p class="note">AUC at +200&nbsp;ms. Test scores were computed by the TurnBench team at the hidden test decision points
+(see the <a href="{LINKS['leaderboard']}">leaderboard</a>); all other numbers on this page are on the public TurnBench v2 dev set.</p>
 
 <h2>1. Model</h2>
 <p>The model is the MaAI VAP architecture with a Mimi audio encoder (<code>model_type="normal-ver2"</code> in MaAI),
@@ -220,8 +226,11 @@ real-time factor 0.36) and 41.5&nbsp;ms with a single thread (real-time factor 0
 <p>Declared thresholds (chosen on dev, best balanced accuracy at +200&nbsp;ms): <b>EOT 0.3492</b>, <b>INT 0.2934</b>
 (dev balanced accuracy 0.800 and 0.783).</p>
 
-<h2>6. Dev results</h2>
-<p>TurnBench v2 dev, AUC (official scorer):</p>
+<h2>6. Results</h2>
+<p>TurnBench v2 test, scored by the TurnBench team at the hidden decision points with the declared thresholds
+(953 shifts / 1,101 holds; 735 interruptions / 11,719 backchannels at +200&nbsp;ms). AUC and balanced accuracy:</p>
+{TEST_TABLE}
+<p>TurnBench v2 dev (official scorer):</p>
 {DEV_TABLE}
 
 <h2>7. Data and licences</h2>
@@ -241,7 +250,7 @@ non-commercial research use). Because of this licence, the fine-tuned weights ar
     title="MaAI-v2：TurnBench v2 に向けた軽量なリアルタイム VAP モデル",
     tag="TurnBench v2 に向けて finetune した、リアルタイムのターンテイキングのための軽量で完全に因果的な音声活動予測（VAP）モデル",
     btn_code="コード（MaAI）", btn_tb="TurnBench", btn_lb="リーダーボード",
-    stats=[("0.871", "dev EOT AUC @ +200 ms", ""), ("0.852", "dev INT AUC @ +200 ms", ""),
+    stats=[("0.885", "test EOT AUC @ +200 ms", ""), ("0.871", "test INT AUC @ +200 ms", ""),
            ("450 万", "学習するパラメータ（Mimi は凍結）", "gold"), ("29 ms", "80 ms ごとの処理時間（CPU・4 スレッド）", "gold")],
     body=f"""
 <p>このページは、TurnBench v2 への提出モデル <b>MaAI-v2</b> の説明です。<a href="{LINKS['maai']}">MaAI</a> の英語の
@@ -250,13 +259,13 @@ finetune しました。モデルは小さく（凍結した Mimi エンコー�
 MaAI ライブラリの <code>Maai</code> で、80&nbsp;ms ごとにストリーミングで動きます。</p>
 
 <div class="card"><table>
-<tr><th></th><th>dev EOT AUC @ +200 ms</th><th>dev INT AUC @ +200 ms</th></tr>
-<tr class="ours"><td>MaAI-v2（今回の提出）</td><td>0.871</td><td>0.852</td></tr>
-<tr><td>MaAI の英語 VAP（公開版、finetune なし）</td><td>0.855</td><td>0.849</td></tr>
-<tr><td>VAP ベースライン（TurnBench の論文）</td><td>0.804</td><td>0.760</td></tr>
+<tr><th></th><th>test EOT</th><th>test INT</th><th>dev EOT</th><th>dev INT</th></tr>
+<tr class="ours"><td>MaAI-v2（今回の提出）</td><td>0.885</td><td>0.871</td><td>0.871</td><td>0.852</td></tr>
+<tr><td>MaAI の英語 VAP（公開版、finetune なし）</td><td>–</td><td>–</td><td>0.855</td><td>0.849</td></tr>
+<tr><td>VAP ベースライン（TurnBench の論文）</td><td>0.822</td><td>0.801</td><td>0.804</td><td>0.760</td></tr>
 </table></div>
-<p class="note">このページの数値は、すべて公開されている TurnBench v2 の dev セットでのものです。test セットの点数は、
-<a href="{LINKS['leaderboard']}">リーダーボード</a>に掲載されたら追記します。</p>
+<p class="note">+200&nbsp;ms での AUC です。test の点数は、TurnBench の運営が非公開の判定点で採点したものです
+（<a href="{LINKS['leaderboard']}">リーダーボード</a>）。それ以外の数値は、すべて公開されている TurnBench v2 の dev セットでのものです。</p>
 
 <h2>1. モデル</h2>
 <p>MaAI の VAP の構造に Mimi の音声エンコーダーを組み合わせたモデルです（MaAI の <code>model_type="normal-ver2"</code>）。
@@ -339,8 +348,11 @@ dev の音声 60 秒で測ると、80&nbsp;ms 分の処理は 4 スレッドで�
 <p>宣言するしきい値は <b>EOT 0.3492</b>、<b>INT 0.2934</b> です。dev で、+200&nbsp;ms の balanced accuracy が最大になる値を選びました
 （dev の balanced accuracy はそれぞれ 0.800 と 0.783）。</p>
 
-<h2>6. dev の結果</h2>
-<p>TurnBench v2 の dev、AUC（公式の採点器）：</p>
+<h2>6. 結果</h2>
+<p>TurnBench v2 の test。TurnBench の運営が、非公開の判定点と宣言したしきい値で採点しました（+200&nbsp;ms で、話者の交代 953 件・継続 1,101 件、
+割り込み 735 件・相づち 11,719 件）。AUC と balanced accuracy：</p>
+{TEST_TABLE}
+<p>TurnBench v2 の dev（公式の採点器）：</p>
 {DEV_TABLE}
 
 <h2>7. データとライセンス</h2>

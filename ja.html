@@ -93,8 +93,8 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding-top:16px;color:v
 </header>
 <main>
 <section class="stats">
-<div class="stat "><div class="v">0.871</div><div class="k">dev EOT AUC @ +200 ms</div></div>
-<div class="stat "><div class="v">0.852</div><div class="k">dev INT AUC @ +200 ms</div></div>
+<div class="stat "><div class="v">0.885</div><div class="k">test EOT AUC @ +200 ms</div></div>
+<div class="stat "><div class="v">0.871</div><div class="k">test INT AUC @ +200 ms</div></div>
 <div class="stat gold"><div class="v">450 万</div><div class="k">学習するパラメータ（Mimi は凍結）</div></div>
 <div class="stat gold"><div class="v">29 ms</div><div class="k">80 ms ごとの処理時間（CPU・4 スレッド）</div></div>
 </section>
@@ -105,13 +105,13 @@ finetune しました。モデルは小さく（凍結した Mimi エンコー�
 MaAI ライブラリの <code>Maai</code> で、80&nbsp;ms ごとにストリーミングで動きます。</p>
 
 <div class="card"><table>
-<tr><th></th><th>dev EOT AUC @ +200 ms</th><th>dev INT AUC @ +200 ms</th></tr>
-<tr class="ours"><td>MaAI-v2（今回の提出）</td><td>0.871</td><td>0.852</td></tr>
-<tr><td>MaAI の英語 VAP（公開版、finetune なし）</td><td>0.855</td><td>0.849</td></tr>
-<tr><td>VAP ベースライン（TurnBench の論文）</td><td>0.804</td><td>0.760</td></tr>
+<tr><th></th><th>test EOT</th><th>test INT</th><th>dev EOT</th><th>dev INT</th></tr>
+<tr class="ours"><td>MaAI-v2（今回の提出）</td><td>0.885</td><td>0.871</td><td>0.871</td><td>0.852</td></tr>
+<tr><td>MaAI の英語 VAP（公開版、finetune なし）</td><td>–</td><td>–</td><td>0.855</td><td>0.849</td></tr>
+<tr><td>VAP ベースライン（TurnBench の論文）</td><td>0.822</td><td>0.801</td><td>0.804</td><td>0.760</td></tr>
 </table></div>
-<p class="note">このページの数値は、すべて公開されている TurnBench v2 の dev セットでのものです。test セットの点数は、
-<a href="https://turnbench.sesame.com/">リーダーボード</a>に掲載されたら追記します。</p>
+<p class="note">+200&nbsp;ms での AUC です。test の点数は、TurnBench の運営が非公開の判定点で採点したものです
+（<a href="https://turnbench.sesame.com/">リーダーボード</a>）。それ以外の数値は、すべて公開されている TurnBench v2 の dev セットでのものです。</p>
 
 <h2>1. モデル</h2>
 <p>MaAI の VAP の構造に Mimi の音声エンコーダーを組み合わせたモデルです（MaAI の <code>model_type="normal-ver2"</code>）。
@@ -194,12 +194,19 @@ dev の音声 60 秒で測ると、80&nbsp;ms 分の処理は 4 スレッドで�
 <p>宣言するしきい値は <b>EOT 0.3492</b>、<b>INT 0.2934</b> です。dev で、+200&nbsp;ms の balanced accuracy が最大になる値を選びました
 （dev の balanced accuracy はそれぞれ 0.800 と 0.783）。</p>
 
-<h2>6. dev の結果</h2>
-<p>TurnBench v2 の dev、AUC（公式の採点器）：</p>
+<h2>6. 結果</h2>
+<p>TurnBench v2 の test。TurnBench の運営が、非公開の判定点と宣言したしきい値で採点しました（+200&nbsp;ms で、話者の交代 953 件・継続 1,101 件、
+割り込み 735 件・相づち 11,719 件）。AUC と balanced accuracy：</p>
 <div class="card"><table>
-<tr><th></th><th>+0 ms</th><th>+200 ms</th><th>+500 ms</th></tr>
-<tr><td>EOT</td><td>0.851</td><td><b>0.871</b></td><td>0.872</td></tr>
-<tr><td>INT</td><td>0.682</td><td><b>0.852</b></td><td>0.928</td></tr>
+<tr><th></th><th>+0 ms</th><th>+200 ms</th><th>+500 ms</th><th>bal. acc. @ +200 ms</th></tr>
+<tr><td>EOT</td><td>0.853</td><td><b>0.885</b></td><td>0.880</td><td>0.819</td></tr>
+<tr><td>INT</td><td>0.710</td><td><b>0.871</b></td><td>0.932</td><td>0.795</td></tr>
+</table></div>
+<p>TurnBench v2 の dev（公式の採点器）：</p>
+<div class="card"><table>
+<tr><th></th><th>+0 ms</th><th>+200 ms</th><th>+500 ms</th><th>bal. acc. @ +200 ms</th></tr>
+<tr><td>EOT</td><td>0.851</td><td><b>0.871</b></td><td>0.872</td><td>0.800</td></tr>
+<tr><td>INT</td><td>0.682</td><td><b>0.852</b></td><td>0.928</td><td>0.783</td></tr>
 </table></div>
 
 <h2>7. データとライセンス</h2>

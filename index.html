@@ -93,8 +93,8 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding-top:16px;color:v
 </header>
 <main>
 <section class="stats">
-<div class="stat "><div class="v">0.871</div><div class="k">dev EOT AUC @ +200 ms</div></div>
-<div class="stat "><div class="v">0.852</div><div class="k">dev INT AUC @ +200 ms</div></div>
+<div class="stat "><div class="v">0.885</div><div class="k">test EOT AUC @ +200 ms</div></div>
+<div class="stat "><div class="v">0.871</div><div class="k">test INT AUC @ +200 ms</div></div>
 <div class="stat gold"><div class="v">4.5 M</div><div class="k">trainable parameters (Mimi frozen)</div></div>
 <div class="stat gold"><div class="v">29 ms</div><div class="k">per 80 ms step on one CPU (4 threads)</div></div>
 </section>
@@ -105,13 +105,13 @@ The model is small (4.5&nbsp;M trainable parameters on top of a frozen Mimi enco
 streaming model through the standard MaAI library (<code>Maai</code>, 80&nbsp;ms steps).</p>
 
 <div class="card"><table>
-<tr><th></th><th>dev EOT AUC @ +200 ms</th><th>dev INT AUC @ +200 ms</th></tr>
-<tr class="ours"><td>MaAI-v2 (this submission)</td><td>0.871</td><td>0.852</td></tr>
-<tr><td>MaAI English VAP (public model, no fine-tuning)</td><td>0.855</td><td>0.849</td></tr>
-<tr><td>VAP baseline (TurnBench paper)</td><td>0.804</td><td>0.760</td></tr>
+<tr><th></th><th>test EOT</th><th>test INT</th><th>dev EOT</th><th>dev INT</th></tr>
+<tr class="ours"><td>MaAI-v2 (this submission)</td><td>0.885</td><td>0.871</td><td>0.871</td><td>0.852</td></tr>
+<tr><td>MaAI English VAP (public model, no fine-tuning)</td><td>–</td><td>–</td><td>0.855</td><td>0.849</td></tr>
+<tr><td>VAP baseline (TurnBench paper)</td><td>0.822</td><td>0.801</td><td>0.804</td><td>0.760</td></tr>
 </table></div>
-<p class="note">All numbers on this page are on the public TurnBench v2 dev set. Test-set scores will be added once they appear on the
-<a href="https://turnbench.sesame.com/">leaderboard</a>.</p>
+<p class="note">AUC at +200&nbsp;ms. Test scores were computed by the TurnBench team at the hidden test decision points
+(see the <a href="https://turnbench.sesame.com/">leaderboard</a>); all other numbers on this page are on the public TurnBench v2 dev set.</p>
 
 <h2>1. Model</h2>
 <p>The model is the MaAI VAP architecture with a Mimi audio encoder (<code>model_type="normal-ver2"</code> in MaAI),
@@ -197,12 +197,19 @@ real-time factor 0.36) and 41.5&nbsp;ms with a single thread (real-time factor 0
 <p>Declared thresholds (chosen on dev, best balanced accuracy at +200&nbsp;ms): <b>EOT 0.3492</b>, <b>INT 0.2934</b>
 (dev balanced accuracy 0.800 and 0.783).</p>
 
-<h2>6. Dev results</h2>
-<p>TurnBench v2 dev, AUC (official scorer):</p>
+<h2>6. Results</h2>
+<p>TurnBench v2 test, scored by the TurnBench team at the hidden decision points with the declared thresholds
+(953 shifts / 1,101 holds; 735 interruptions / 11,719 backchannels at +200&nbsp;ms). AUC and balanced accuracy:</p>
 <div class="card"><table>
-<tr><th></th><th>+0 ms</th><th>+200 ms</th><th>+500 ms</th></tr>
-<tr><td>EOT</td><td>0.851</td><td><b>0.871</b></td><td>0.872</td></tr>
-<tr><td>INT</td><td>0.682</td><td><b>0.852</b></td><td>0.928</td></tr>
+<tr><th></th><th>+0 ms</th><th>+200 ms</th><th>+500 ms</th><th>bal. acc. @ +200 ms</th></tr>
+<tr><td>EOT</td><td>0.853</td><td><b>0.885</b></td><td>0.880</td><td>0.819</td></tr>
+<tr><td>INT</td><td>0.710</td><td><b>0.871</b></td><td>0.932</td><td>0.795</td></tr>
+</table></div>
+<p>TurnBench v2 dev (official scorer):</p>
+<div class="card"><table>
+<tr><th></th><th>+0 ms</th><th>+200 ms</th><th>+500 ms</th><th>bal. acc. @ +200 ms</th></tr>
+<tr><td>EOT</td><td>0.851</td><td><b>0.871</b></td><td>0.872</td><td>0.800</td></tr>
+<tr><td>INT</td><td>0.682</td><td><b>0.852</b></td><td>0.928</td><td>0.783</td></tr>
 </table></div>
 
 <h2>7. Data and licences</h2>
