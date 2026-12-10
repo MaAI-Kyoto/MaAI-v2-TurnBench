@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MaAI-v2: a lightweight real-time VAP model on TurnBench v2</title>
+<meta name="description" content="A lightweight, strictly causal Voice Activity Projection model for real-time turn-taking, fine-tuned for TurnBench v2.">
+<link rel="icon" href="assets/maai_logo.png">
+<style>
+:root{--bg:#ffffff;--fg:#1f2328;--mut:#656d76;--card:#f6f8fa;--line:#d0d7de;--blue:#1f77b4;--gold:#d4a20b;
+--gold-ink:#8a6a07;--hl:#eaf3fb;--figbg:#ffffff}
+@media (prefers-color-scheme: dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--card:#161b22;--line:#30363d;
+--blue:#3f8fd0;--gold:#c4961a;--gold-ink:#d9ab3a;--hl:#13263a;--figbg:#ffffff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.7 system-ui,-apple-system,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif}
+a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
+main{max-width:1040px;margin:0 auto;padding:0 18px 72px}
+header.hero{text-align:center;padding:40px 18px 28px;position:relative}
+header.hero::before,header.hero::after{content:"";position:absolute;left:50%;transform:translateX(-50%);
+width:min(560px,80%);height:5px;border-radius:3px}
+header.hero::before{top:14px;background:var(--gold)} header.hero::after{bottom:0;background:var(--blue)}
+.hero img.logo{width:96px;height:96px}
+.hero h1{font-size:2.6rem;line-height:1.15;margin:.2em 0 .1em;letter-spacing:.01em}
+.hero .tag{font-size:1.12rem;color:var(--mut);margin:.2em auto .8em;max-width:720px}
+.hero p{margin-left:auto;margin-right:auto} .hero .who{font-size:.98rem;margin:.2em auto} .hero .who .org{color:var(--mut)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0 6px}
+.btn{display:inline-block;padding:7px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);
+color:var(--fg);font-size:.93rem;font-weight:600}
+.btn:hover{border-color:var(--blue);color:var(--blue);text-decoration:none}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff} .btn.primary:hover{color:#fff;opacity:.9}
+.lang{font-size:.88rem;color:var(--mut);margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:28px 0 8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;border-top:4px solid var(--blue)}
+.stat.gold{border-top-color:var(--gold)}
+.stat .v{font-size:1.9rem;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat .k{color:var(--mut);font-size:.88rem}
+h2{font-size:1.35rem;margin:2.2em 0 .5em;padding-left:12px;border-left:5px solid var(--gold);line-height:1.3}
+h3{font-size:1.05rem;margin:1.4em 0 .3em}
+p,li{max-width:900px} ul{padding-left:1.3em} li{margin:.25em 0}
+code{font:.88em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--card);
+border:1px solid var(--line);border-radius:5px;padding:.08em .35em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.95rem}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{color:var(--mut);font-weight:600;font-size:.88rem}
+tr.ours td{background:var(--hl);font-weight:700}
+tr:last-child td{border-bottom:none}
+figure{margin:16px 0} figure img{width:100%;height:auto;background:var(--figbg);border-radius:8px;border:1px solid var(--line)}
+figcaption{color:var(--mut);font-size:.9rem;margin-top:6px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 12px 6px;position:relative}
+.chart h4{margin:0 0 2px;font-size:.98rem} .chart .legend{font-size:.84rem;color:var(--mut);margin-bottom:2px}
+.chart .legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:.25em;margin:0 5px 0 10px}
+.chart .legend i.dash{height:0;border-top:2px dashed var(--mut);background:none}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart .grid line{stroke:var(--line);stroke-width:1} .chart .axis text{fill:var(--mut);font-size:11px}
+.chart .lab{font-size:12px;font-weight:600} .chart .ref{stroke-width:1.5;stroke-dasharray:4 4;opacity:.8}
+.chart .reflab{font-size:11px;fill:var(--mut)}
+.chart .pt{stroke:var(--card);stroke-width:2;cursor:pointer} .chart .hit{fill:transparent;cursor:pointer}
+.arch{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 8px;margin:14px 0}
+.arch svg{width:100%;height:auto;display:block}
+.arch .bx{fill:var(--bg);stroke:var(--blue);stroke-width:1.6}
+.arch .bx.frz{stroke:var(--mut);stroke-dasharray:5 4}
+.arch .bx.out{stroke:var(--gold);stroke-width:1.8}
+.arch .bx.io{fill:none;stroke:var(--line)}
+.arch text{fill:var(--fg);font-size:14px;font-family:inherit} .arch .s{fill:var(--mut);font-size:12px}
+.arch .ar{stroke:var(--mut);stroke-width:1.5;fill:none;marker-end:url(#ah)} .arch #ah path{fill:var(--mut)}
+.arch .lg{font-size:11px;fill:var(--mut)}
+.tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;
+padding:5px 9px;font-size:.82rem;box-shadow:0 4px 14px rgba(0,0,0,.12);white-space:nowrap;opacity:0;transition:opacity .1s}
+.note{color:var(--mut);font-size:.92rem}
+.refs li{margin:.6em 0} .refs .t{font-style:italic}
+footer{border-top:1px solid var(--line);margin-top:56px;padding-top:16px;color:var(--mut);font-size:.88rem;text-align:center}
+</style>
+</head>
+<body>
+<header class="hero">
+<img class="logo" src="assets/maai_logo.png" alt="MaAI logo">
+<h1>MaAI-v2</h1>
+<p class="tag">A lightweight, strictly causal Voice Activity Projection model for real-time turn-taking, fine-tuned for TurnBench v2.</p>
+<p class="who">{AUTHORS}</p>
+<p class="who"><span class="org">{ORGANIZATION}</span> · {DATE}</p>
+<div class="btns">
+<a class="btn primary" href="https://github.com/MaAI-Kyoto/MaAI">Code (MaAI)</a>
+<a class="btn" href="https://github.com/SesameAILabs/turnbench">TurnBench</a>
+<a class="btn" href="https://turnbench.sesame.com/">Leaderboard</a>
+</div>
+<div class="lang"><a href="ja.html">日本語</a></div>
+</header>
+<main>
+<section class="stats">
+<div class="stat "><div class="v">0.871</div><div class="k">dev EOT AUC @ +200 ms</div></div>
+<div class="stat "><div class="v">0.852</div><div class="k">dev INT AUC @ +200 ms</div></div>
+<div class="stat gold"><div class="v">4.5 M</div><div class="k">trainable parameters (Mimi frozen)</div></div>
+<div class="stat gold"><div class="v">29 ms</div><div class="k">per 80 ms step on one CPU (4 threads)</div></div>
+</section>
+
+<p>This page describes our TurnBench v2 submission, <b>MaAI-v2</b>: the English Voice Activity Projection (VAP) model of
+<a href="https://github.com/MaAI-Kyoto/MaAI">MaAI</a>, fine-tuned on the TurnBench training set (otoSpeech-full-duplex-turn-104h).
+The model is small (4.5&nbsp;M trainable parameters on top of a frozen Mimi encoder), strictly causal, and runs as a
+streaming model through the standard MaAI library (<code>Maai</code>, 80&nbsp;ms steps).</p>
+
+<div class="card"><table>
+<tr><th></th><th>dev EOT AUC @ +200 ms</th><th>dev INT AUC @ +200 ms</th></tr>
+<tr class="ours"><td>MaAI-v2 (this submission)</td><td>0.871</td><td>0.852</td></tr>
+<tr><td>MaAI English VAP (public model, no fine-tuning)</td><td>0.855</td><td>0.849</td></tr>
+<tr><td>VAP baseline (TurnBench paper)</td><td>0.804</td><td>0.760</td></tr>
+</table></div>
+
+<h2>1. Model</h2>
+<p>The model is the MaAI VAP architecture with a Mimi audio encoder (<code>model_type="normal-ver2"</code> in MaAI),
+running at 12.5&nbsp;Hz (one output every 80&nbsp;ms) with a 20&nbsp;s context. MaAI is the real-time, continuous
+implementation of VAP (<a href="https://arxiv.org/abs/2401.04868">Inoue et al., 2024</a>).</p>
+<ul>
+<li><b>Audio encoder</b>: the encoder of <a href="https://huggingface.co/kyutai/mimi">Mimi</a> (continuous latents before quantization,
+512-dim, 12.5&nbsp;Hz), frozen. Each speaker channel is encoded separately and streamed causally.</li>
+<li><b>VAP transformer</b> (trainable, 4.5&nbsp;M parameters): a linear projection to 256 dims, one self-attention layer per
+channel, then three cross-channel layers (4 heads), as in the original VAP
+(<a href="https://arxiv.org/abs/2205.09812">Ekstedt &amp; Skantze, 2022</a>).</li>
+<li><b>Outputs</b>: the VAP head (a 256-way distribution over the joint voice activity of both speakers in four future
+bins: 0–0.2, 0.2–0.6, 0.6–1.2 and 1.2–2.0&nbsp;s) and a per-speaker VAD head.</li>
+</ul>
+<div class="arch"><svg viewBox="0 0 1290 222" role="img" aria-label="architecture"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs><rect class="bx io" x="10" y="30" width="124" height="50" rx="9"/><text x="72.0" y="51.0" text-anchor="middle">Speaker 1 audio</text><text class="s" x="72.0" y="68.0" text-anchor="middle">16 kHz, causal</text><path class="ar" d="M134,55 L150,55"/><rect class="bx frz" x="152" y="30" width="156" height="50" rx="9"/><text x="230.0" y="51.0" text-anchor="middle">Mimi encoder</text><text class="s" x="230.0" y="68.0" text-anchor="middle">frozen · 12.5 Hz · 512-d</text><path class="ar" d="M308,55 L324,55"/><rect class="bx " x="326" y="30" width="128" height="50" rx="9"/><text x="390.0" y="60.0" text-anchor="middle">Linear 512→256</text><path class="ar" d="M454,55 L470,55"/><rect class="bx " x="472" y="30" width="184" height="50" rx="9"/><text x="564.0" y="51.0" text-anchor="middle">Channel Transformer ×1</text><text class="s" x="564.0" y="68.0" text-anchor="middle">self-attention, causal</text><rect class="bx io" x="10" y="150" width="124" height="50" rx="9"/><text x="72.0" y="171.0" text-anchor="middle">Speaker 2 audio</text><text class="s" x="72.0" y="188.0" text-anchor="middle">16 kHz, causal</text><path class="ar" d="M134,175 L150,175"/><rect class="bx frz" x="152" y="150" width="156" height="50" rx="9"/><text x="230.0" y="171.0" text-anchor="middle">Mimi encoder</text><text class="s" x="230.0" y="188.0" text-anchor="middle">(shared) frozen</text><path class="ar" d="M308,175 L324,175"/><rect class="bx " x="326" y="150" width="128" height="50" rx="9"/><text x="390.0" y="171.0" text-anchor="middle">Linear 512→256</text><text class="s" x="390.0" y="188.0" text-anchor="middle">(shared)</text><path class="ar" d="M454,175 L470,175"/><rect class="bx " x="472" y="150" width="184" height="50" rx="9"/><text x="564.0" y="171.0" text-anchor="middle">Channel Transformer ×1</text><text class="s" x="564.0" y="188.0" text-anchor="middle">(shared)</text><path class="ar" d="M656,55 C668.0,55 668.0,100 680,100"/><path class="ar" d="M656,175 C668.0,175 668.0,130 680,130"/><rect class="bx " x="682" y="90" width="196" height="50" rx="9"/><text x="780.0" y="111.0" text-anchor="middle">Cross-channel ×3</text><text class="s" x="780.0" y="128.0" text-anchor="middle">Transformer · 4 heads · 20 s</text><path class="ar" d="M878,105 C889.0,105 889.0,55 900,55"/><path class="ar" d="M878,125 C889.0,125 889.0,175 900,175"/><rect class="bx " x="902" y="30" width="150" height="50" rx="9"/><text x="977.0" y="51.0" text-anchor="middle">VAP head</text><text class="s" x="977.0" y="68.0" text-anchor="middle">256 states × 4 future bins</text><rect class="bx " x="902" y="150" width="150" height="50" rx="9"/><text x="977.0" y="171.0" text-anchor="middle">VAD head</text><text class="s" x="977.0" y="188.0" text-anchor="middle">per speaker</text><path class="ar" d="M1052,55 L1066,55"/><rect class="bx out" x="1068" y="10" width="216" height="38" rx="9"/><text x="1176.0" y="34.0" text-anchor="middle">EOT(s) = p_future[other]</text><rect class="bx out" x="1068" y="58" width="216" height="38" rx="9"/><text x="1176.0" y="82.0" text-anchor="middle">INT(s) = own 0.6–2 s activity</text><rect class="bx frz" x="682" y="176" width="22" height="14" rx="4"/><text class="lg" x="710" y="187">frozen</text><rect class="bx" x="760" y="176" width="22" height="14" rx="4"/><text class="lg" x="788" y="187">trained (4.5 M)</text><rect class="bx out" x="682" y="200" width="22" height="14" rx="4"/><text class="lg" x="710" y="211">TurnBench outputs</text></svg></div>
+<p><b>Starting point.</b> We start from the public MaAI English model (<code>maai-kyoto/vap_en</code>,
+<code>vap_mimi_state_dict_en_12.5hz_20000msec.pt</code>), trained by the MaAI team on the Switchboard corpus, Seamless
+Interaction and the Online Conversation Dataset (see the <a href="https://github.com/MaAI-Kyoto/MaAI/blob/main/readme/vap.md#training-data">MaAI documentation</a>).
+Without any fine-tuning it already reaches 0.855 (EOT) / 0.849 (INT) on dev.</p>
+
+<h2>2. Fine-tuning</h2>
+<ul>
+<li><b>Data</b>: otoSpeech-full-duplex-turn-104h only (the TurnBench training set; 420 conversations). We hold out 21
+conversations (5%) for validation and train on 399. No TurnBench dev or test audio or labels are used for training.</li>
+<li><b>Targets</b>: the standard VAP objective (cross-entropy over the 256 states) plus the VAD loss. The voice activity of
+each speaker is taken from the dataset's SRT annotations: every segment whose label is a vocal event (turns,
+backchannels, interruptions, fillers, laughter, ...) is active; Channel Bleed, Non-Speech Noise and Awkward Silence are not.</li>
+<li><b>Input</b>: 20&nbsp;s windows (hop 19&nbsp;s) of the two 16&nbsp;kHz channels, random gain and random speaker-order
+flipping as augmentation.</li>
+<li><b>Optimization</b>: AdamW, learning rate 3e-5, batch 16, Mimi frozen, ReduceLROnPlateau on the validation loss. We
+trained for 5 epochs (about 20 min each on one GPU); the validation loss was lowest at epoch 3.</li>
+<li><b>Final weights</b>: the average of the weights of epochs 0–3 of the same run (checkpoint averaging), i.e. up to
+the epoch with the lowest otoSpeech validation loss. This is a single model with the same size and cost as any one
+checkpoint. The TurnBench dev set was not used to choose the epochs or any training setting.</li>
+</ul>
+<p>The TurnBench dev score rises within the first epoch (0.855 → 0.870 EOT) and then stays flat, while the otoSpeech
+validation loss keeps decreasing slightly:</p>
+<div class="charts">
+<div class="chart"><h4>otoSpeech-104h VAP loss</h4><div class="legend"><i style="background:var(--blue)"></i>train (epoch mean)<i style="background:var(--gold)"></i>validation (21 held-out conversations)</div><div id="chart-loss"></div></div>
+<div class="chart"><h4>TurnBench v2 dev AUC @ +200 ms</h4><div class="legend"><i style="background:var(--blue)"></i>EOT<i style="background:var(--gold)"></i>INT<i class="dash"></i>before FT (0.855 / 0.849) · ◆ submitted</div><div id="chart-auc"></div></div>
+</div>
+<noscript><figure><img src="assets/learning_curve.png" alt="Learning curve"></figure></noscript>
+<p class="note">Hover over a point to see its value.</p>
+<script>window.CHART_LABELS={epoch:"epoch",avg:"average of epochs 0–3 (submitted)",avgShort:"avg 0–3",train:"train",val:"val",zsEot:"EOT before FT",zsInt:"INT before FT",lossTitle:"otoSpeech VAP loss per epoch",aucTitle:"TurnBench dev AUC per epoch"};</script>
+
+<h2>3. From VAP outputs to TurnBench probabilities</h2>
+<p>TurnBench asks, for each speaker <i>s</i>, for the probability that <i>s</i>'s turn is ending (EOT) and the
+probability that <i>s</i> is taking the floor (INT). We read both directly from the VAP output (no extra classifier,
+no calibration):</p>
+<ul>
+<li><b>EOT for speaker <i>s</i></b> = <code>p_future</code> of the <i>other</i> speaker: the probability, given by the VAP
+head, that the other speaker is the one active in the 0.6–2.0&nbsp;s bins (MaAI's <code>p_future</code>).</li>
+<li><b>INT for speaker <i>s</i></b> = the mean of <i>s</i>'s own projected activity in the two far bins
+(0.6–2.0&nbsp;s), i.e. the marginal over the 256 states of <i>s</i> being active (MaAI's <code>p_bins</code>).</li>
+</ul>
+<p>Higher values mean "more likely a shift" (EOT) and "more likely an interruption" (INT). These mappings were chosen on
+dev with the non-fine-tuned model among six candidates per task; the ranking of the candidates is the same after
+fine-tuning. Using the near future (<code>p_now</code>, 0–0.6&nbsp;s) instead, as the TurnBench VAP baseline does, gives
+0.838 (EOT) / 0.781 (INT) with the same model.</p>
+<p><b>Frame alignment.</b> MaAI predicts every 80&nbsp;ms; the prediction made with audio up to time <i>t</i> is written
+to the frame ending at <i>t</i> (frame <i>i</i> = [<i>i</i>/12.5, (<i>i</i>+1)/12.5)). Frame 0 has no prediction yet and
+is set to 0.5; frames past the last prediction repeat it.</p>
+
+<h2>4. Causality</h2>
+<p>Every frame depends only on audio up to the end of that frame:</p>
+<ul>
+<li>The 48&nbsp;kHz audio is resampled to 16&nbsp;kHz with a causal FIR filter (the anti-aliasing filter of
+<code>scipy.signal.resample_poly</code>, applied causally: no look-ahead, 0.625&nbsp;ms delay), then fed to MaAI, which
+resamples causally to 24&nbsp;kHz for Mimi and runs Mimi and the VAP transformer as streams (KV caches, 20&nbsp;s context).</li>
+<li>We use MaAI's offline batch API (<code>MaaiBatch</code>), which reproduces the real-time <code>Maai</code> outputs
+frame by frame (maximum absolute difference ~5e-5); the same model runs live with <code>Maai(..., local_model=...)</code>.</li>
+</ul>
+<p><b>Prefix-truncation test.</b> We ran the exact submission pipeline on the first 120&nbsp;s of three dev conversations
+and on the same audio cut at 47.37&nbsp;s and 93.21&nbsp;s (not on frame boundaries). For every output computed before the
+cut (591 and 1,164 outputs per conversation), the largest difference between the full and the truncated runs over
+<code>p_now</code>, <code>p_future</code> and <code>p_bins</code> was <b>1.0e-6</b>, i.e. floating-point rounding
+(a leak of future audio would change the outputs by orders of magnitude more).</p>
+<p><b>Speed.</b> With the real-time <code>Maai</code> class (ONNX Mimi) on a server CPU (Intel Xeon 6944P, no GPU),
+one 80&nbsp;ms step takes 28.8&nbsp;ms on average with 4 threads (median 26.9&nbsp;ms, 95th percentile 38.1&nbsp;ms;
+real-time factor 0.36) and 41.5&nbsp;ms with a single thread (real-time factor 0.52), measured over 60&nbsp;s of dev audio.</p>
+
+<h2>5. Thresholds</h2>
+<p>Declared thresholds (chosen on dev, best balanced accuracy at +200&nbsp;ms): <b>EOT 0.349</b>, <b>INT 0.293</b>
+(dev balanced accuracy 0.800 and 0.783).</p>
+
+<h2>6. Dev results</h2>
+<p>TurnBench v2 dev, AUC (official scorer):</p>
+<div class="card"><table>
+<tr><th></th><th>+0 ms</th><th>+200 ms</th><th>+500 ms</th></tr>
+<tr><td>EOT</td><td>0.851</td><td><b>0.871</b></td><td>0.872</td></tr>
+<tr><td>INT</td><td>0.682</td><td><b>0.852</b></td><td>0.928</td></tr>
+</table></div>
+
+<h2>7. Data and licences</h2>
+<ul>
+<li>Fine-tuning data: <a href="https://huggingface.co/datasets/otoearth/otoSpeech-full-duplex-turn-104h">otoSpeech-full-duplex-turn-104h</a> (oto Speech License v1.0,
+non-commercial research use). Because of this licence, the fine-tuned weights are not released.</li>
+<li>Evaluation: TurnBench v2 dev/test (<a href="https://huggingface.co/datasets/mundo-ai/turn-benchmark-dev">mundo-ai/turn-benchmark-dev</a>,
+<a href="https://huggingface.co/datasets/mundo-ai/turn-benchmark-test">mundo-ai/turn-benchmark-test</a>).</li>
+<li>Pre-trained model and code: <a href="https://github.com/MaAI-Kyoto/MaAI">MaAI</a>; Mimi by Kyutai.</li>
+</ul>
+
+<h2>References</h2>
+<ol class="refs">
+<li>Freeman Jiang et al. <span class="t">TurnBench: A Multi-Domain Benchmark for Turn-Taking Dynamics in Spoken Dialogue.</span>
+arXiv preprint, 2026. <a href="https://arxiv.org/abs/2608.25218">arXiv:2608.25218</a></li>
+<li>Koji Inoue et al. <span class="t">Real-time and Continuous Turn-taking Prediction Using Voice Activity Projection.</span>
+International Workshop on Spoken Dialogue Systems Technology (IWSDS), 2024. <a href="https://arxiv.org/abs/2401.04868">arXiv:2401.04868</a></li>
+<li>Erik Ekstedt &amp; Gabriel Skantze. <span class="t">Voice Activity Projection: Self-supervised Learning of Turn-taking Events.</span>
+Interspeech, 2022. <a href="https://arxiv.org/abs/2205.09812">arXiv:2205.09812</a></li>
+<li>MaAI: <a href="https://github.com/MaAI-Kyoto/MaAI">https://github.com/MaAI-Kyoto/MaAI</a></li>
+</ol>
+
+<footer>MaAI-v2 · TurnBench v2 submission · <a href="https://github.com/MaAI-Kyoto/MaAI">MaAI</a></footer>
+</main>
+
+<script>
+(function(){
+const L = window.CHART_LABELS;
+const E = [0,1,2,3,4];
+const D = {
+  loss:{train:[1.939,1.9157,1.905,1.8962,1.891], val:[1.8395,1.8307,1.8275,1.8264,1.8283]},
+  auc:{eot:[0.870,0.867,0.870,0.869,0.869], int:[0.852,0.849,0.847,0.854,0.846], avg:{eot:0.871,int:0.852}, zs:{eot:0.855,int:0.849}}
+};
+const W=460,H=270,m={l:48,r:70,t:14,b:34};
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function chart(id, o){
+  const el=document.getElementById(id); if(!el) return;
+  const nx=o.xs.length, x=i=>m.l+(W-m.l-m.r)*i/(nx-1), y=v=>m.t+(H-m.t-m.b)*(o.ymax-v)/(o.ymax-o.ymin);
+  let g='';
+  for(let k=0;k<=o.ticks;k++){const v=o.ymin+(o.ymax-o.ymin)*k/o.ticks;
+    g+=`<g class="grid"><line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}"/></g><g class="axis"><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${v.toFixed(o.dec)}</text></g>`;}
+  o.xs.forEach((t,i)=>{g+=`<g class="axis"><text x="${x(i)}" y="${H-m.b+18}" text-anchor="middle">${t}</text></g>`;});
+  g+=`<g class="axis"><text x="${(m.l+W-m.r)/2}" y="${H-2}" text-anchor="middle">${L.epoch}</text></g>`;
+  (o.refs||[]).forEach(r=>{g+=`<line class="ref" x1="${m.l}" x2="${W-m.r}" y1="${y(r.v)}" y2="${y(r.v)}" style="stroke:var(${r.c})"/>
+`;});
+  let pts=[];
+  o.series.forEach(s=>{
+    const n=s.v.length; let d=s.v.map((v,i)=>`${i?'L':'M'}${x(i)},${y(v)}`).join('');
+    g+=`<path d="${d}" fill="none" style="stroke:var(${s.c})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s.v.forEach((v,i)=>{pts.push({x:x(i),y:y(v),c:s.c,t:`${s.name} · ${L.epoch} ${E[i]}: <b>${v.toFixed(o.tipdec)}</b>`,sh:'c'});});
+    if(s.avg!==undefined){pts.push({x:x(nx-1),y:y(s.avg),c:s.c,t:`${s.name} · ${L.avg}: <b>${s.avg.toFixed(o.tipdec)}</b>`,sh:'d'});}
+    const lx = s.avg!==undefined ? x(nx-1) : x(n-1), ly = s.avg!==undefined ? y(s.avg) : y(s.v[n-1]);
+    g+=`<text class="lab" x="${lx+10}" y="${ly+4+(s.dy||0)}" style="fill:var(${s.c})">${s.name}</text>`;
+  });
+  pts.forEach((p,i)=>{
+    g+= p.sh==='d' ? `<rect class="pt" x="${p.x-5.5}" y="${p.y-5.5}" width="11" height="11" transform="rotate(45 ${p.x} ${p.y})" style="fill:var(${p.c})"/>`
+                   : `<circle class="pt" cx="${p.x}" cy="${p.y}" r="4.5" style="fill:var(${p.c})"/>`;
+    g+=`<circle class="hit" data-i="${i}" cx="${p.x}" cy="${p.y}" r="12"/>`;
+  });
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria}">${g}</svg><div class="tip"></div>`;
+  const tip=el.querySelector('.tip'), svg=el.querySelector('svg');
+  svg.querySelectorAll('.hit').forEach(h=>{
+    h.addEventListener('mouseenter',()=>{const p=pts[+h.dataset.i]; tip.innerHTML=p.t;
+      const r=svg.getBoundingClientRect(), k=r.width/W, er=el.getBoundingClientRect();
+      tip.style.left=(r.left-er.left+p.x*k+10)+'px'; tip.style.top=(r.top-er.top+p.y*k-34)+'px'; tip.style.opacity=1;});
+    h.addEventListener('mouseleave',()=>{tip.style.opacity=0;});
+  });
+}
+chart('chart-loss',{xs:E.map(String),ymin:1.82,ymax:1.94,ticks:6,dec:2,tipdec:4,aria:L.lossTitle,
+  series:[{name:L.train,v:D.loss.train,c:'--blue'},{name:L.val,v:D.loss.val,c:'--gold'}]});
+chart('chart-auc',{xs:E.map(String).concat([L.avgShort]),ymin:0.840,ymax:0.875,ticks:7,dec:3,tipdec:3,aria:L.aucTitle,
+  refs:[{v:D.auc.zs.eot,c:'--blue',label:L.zsEot},{v:D.auc.zs.int,c:'--gold',label:L.zsInt}],
+  series:[{name:'EOT',v:D.auc.eot,c:'--blue',avg:D.auc.avg.eot},{name:'INT',v:D.auc.int,c:'--gold',avg:D.auc.avg.int}]});
+})();
+</script>
+</body>
+</html>
