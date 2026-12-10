@@ -133,6 +133,8 @@ streaming model through the standard MaAI library (<code>Maai</code>, 80&nbsp;ms
 <tr><td>MaAI English VAP (public model, no fine-tuning)</td><td>0.855</td><td>0.849</td></tr>
 <tr><td>VAP baseline (TurnBench paper)</td><td>0.804</td><td>0.760</td></tr>
 </table></div>
+<p class="note">All numbers on this page are on the public TurnBench v2 dev set. Test-set scores will be added once they appear on the
+<a href="{LINKS['leaderboard']}">leaderboard</a>.</p>
 
 <h2>1. Model</h2>
 <p>The model is the MaAI VAP architecture with a Mimi audio encoder (<code>model_type="normal-ver2"</code> in MaAI),
@@ -253,6 +255,8 @@ MaAI ライブラリの <code>Maai</code> で、80&nbsp;ms ごとにストリー
 <tr><td>MaAI の英語 VAP（公開版、finetune なし）</td><td>0.855</td><td>0.849</td></tr>
 <tr><td>VAP ベースライン（TurnBench の論文）</td><td>0.804</td><td>0.760</td></tr>
 </table></div>
+<p class="note">このページの数値は、すべて公開されている TurnBench v2 の dev セットでのものです。test セットの点数は、
+<a href="{LINKS['leaderboard']}">リーダーボード</a>に掲載されたら追記します。</p>
 
 <h2>1. モデル</h2>
 <p>MaAI の VAP の構造に Mimi の音声エンコーダーを組み合わせたモデルです（MaAI の <code>model_type="normal-ver2"</code>）。
