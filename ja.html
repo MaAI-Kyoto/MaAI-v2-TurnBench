@@ -115,8 +115,8 @@ MaAI ライブラリの <code>Maai</code> で、80&nbsp;ms ごとにストリー
 12.5&nbsp;Hz（80&nbsp;ms ごとに 1 回出力）で動き、文脈の長さは 20 秒です。MaAI は、VAP をリアルタイムに連続して動かすための実装です
 （<a href="https://arxiv.org/abs/2401.04868">Inoue et al., 2024</a>）。</p>
 <ul>
-<li><b>音声エンコーダー</b>：<a href="https://huggingface.co/kyutai/mimi">Mimi</a> のエンコーダー（量子化前の連続表現、512 次元、12.5&nbsp;Hz）。
-凍結しています。話者ごとのチャネルを別々に、ストリーミングで因果的にエンコードします。</li>
+<li><b>音声エンコーダー</b>：<a href="https://huggingface.co/kyutai/mimi">Mimi</a> のエンコーダー（量子化前の連続表現、512 次元、12.5&nbsp;Hz）を、
+凍結したまま使います。話者ごとのチャネルは別々に、ストリーミングで因果的にエンコードします。</li>
 <li><b>VAP の Transformer</b>（学習する部分、450 万パラメータ）：256 次元への線形射影のあとに、チャネル内の自己注意層が 1 層、
 チャネル間の層が 3 層（4 ヘッド）続きます。元の VAP（<a href="https://arxiv.org/abs/2205.09812">Ekstedt &amp; Skantze, 2022</a>）と同じ構成です。</li>
 <li><b>出力</b>：VAP ヘッド（両話者が今後話すかどうかを 0–0.2、0.2–0.6、0.6–1.2、1.2–2.0 秒の 4 区間で表した、256 通りの
