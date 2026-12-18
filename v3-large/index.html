@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="description" content="A strictly causal Voice Activity Projection model built on a streaming speech LLM, pre-trained on 6,400 hours of dialogue and fine-tuned for TurnBench v2.">
 <title>MaAI-v3 large: a speech-LLM-based VAP model on TurnBench v2</title>
 <link rel="icon" href="assets/maai_logo.png">
 <style>
@@ -82,7 +83,6 @@ max-width:1040px;margin:10px auto 0}
 </style>
 </head>
 <body>
-
 <header class="hero">
 <img class="logo" src="assets/maai_logo.png" alt="MaAI logo">
 <h1>MaAI-v3 large</h1>
@@ -90,7 +90,7 @@ max-width:1040px;margin:10px auto 0}
 <p class="who">Kazushi Kato &amp; Koji Inoue</p>
 <p class="who"><span class="org">Kyoto University</span> · December 18, 2026</p>
 <div class="btns">
-<a class="btn primary" href="https://github.com/MaAI-Kyoto/MaAI">MaAI</a>
+<a class="btn primary" href="https://github.com/MaAI-Kyoto/MaAI">Code (MaAI)</a>
 <a class="btn" href="https://github.com/SesameAILabs/turnbench">TurnBench</a>
 <a class="btn" href="https://turnbench.sesame.com/">Leaderboard</a>
 </div>
@@ -103,72 +103,51 @@ max-width:1040px;margin:10px auto 0}
 <div class="stat gold"><div class="v">107 M</div><div class="k">trainable parameters (4.4 B speech LLM frozen)</div></div>
 <div class="stat gold"><div class="v">27.7 ms</div><div class="k">per 80 ms step on one GPU (RTX A6000)</div></div>
 </section>
-<p>This page describes our second TurnBench v2 submission, <strong>MaAI-v3 large</strong>: a Voice Activity Projection (VAP) model built
+<p>This page describes our second TurnBench v2 submission, <b>MaAI-v3 large</b>: a Voice Activity Projection (VAP) model built
 on the streaming speech LLM <a href="https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602">Voxtral Mini 4B Realtime</a>,
 pre-trained on 6,400 hours of English dialogue and fine-tuned on the TurnBench training set
-(otoSpeech-full-duplex-turn-104h). It is strictly causal and outputs every 80 ms, but unlike our first entry
-<a href="https://maai-kyoto.github.io/MaAI-v2-TurnBench/">MaAI-v2</a> it is large (107 M trainable parameters on top of a frozen
-4.4 B-parameter speech LLM) and needs a GPU.</p>
+(otoSpeech-full-duplex-turn-104h). It is strictly causal and outputs every 80&nbsp;ms, but unlike our first entry
+<a href="https://maai-kyoto.github.io/MaAI-v2-TurnBench/">MaAI-v2</a> it is large (107&nbsp;M trainable parameters on top of a frozen
+4.4&nbsp;B-parameter speech LLM) and needs a GPU.</p>
 <div class="card"><table>
-<thead>
-<tr>
-<th></th>
-<th>dev EOT AUC @ +200 ms</th>
-<th>dev INT AUC @ +200 ms</th>
-</tr>
-</thead>
-<tbody>
-<tr class="ours"><td>MaAI-v3 large (this submission)</td>
-<td><strong>0.903</strong></td>
-<td><strong>0.891</strong></td>
-</tr>
-<tr>
-<td>MaAI-v3 large before fine-tuning (pre-training only)</td>
-<td>0.897</td>
-<td>0.886</td>
-</tr>
-<tr>
-<td>MaAI-v2 (our first entry)</td>
-<td>0.871</td>
-<td>0.852</td>
-</tr>
-<tr>
-<td>VAP baseline (TurnBench paper)</td>
-<td>0.804</td>
-<td>0.760</td>
-</tr>
-</tbody>
+<tr><th></th><th>dev EOT AUC @ +200&nbsp;ms</th><th>dev INT AUC @ +200&nbsp;ms</th></tr>
+<tr class="ours"><td>MaAI-v3 large (this submission)</td><td>0.903</td><td>0.891</td></tr>
+<tr><td>MaAI-v3 large before fine-tuning (pre-training only)</td><td>0.897</td><td>0.886</td></tr>
+<tr><td>MaAI-v2 (our first entry)</td><td>0.871</td><td>0.852</td></tr>
+<tr><td>VAP baseline (TurnBench paper)</td><td>0.804</td><td>0.760</td></tr>
 </table></div>
 <p class="note">All numbers on this page are on the public TurnBench v2 dev set. Test-set scores will be added once they appear on the
-leaderboard.</p>
+<a href="https://turnbench.sesame.com/">leaderboard</a>.</p>
+
 <h2>1. Model</h2>
 <p>The model keeps the VAP formulation of MaAI (<a href="https://arxiv.org/abs/2401.04868">Inoue et al., 2024</a>) but replaces the
-audio encoder by a streaming speech LLM, Voxtral Mini 4B Realtime (Mistral AI), running at 12.5 Hz (one output every
-80 ms). Each speaker channel is run through the speech LLM separately, and a VAP transformer reads a learned mix of its
+audio encoder by a streaming speech LLM, <a href="https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602">Voxtral Mini 4B Realtime</a> (Mistral AI), running at 12.5&nbsp;Hz (one output every
+80&nbsp;ms). Each speaker channel is run through the speech LLM separately, and a VAP transformer reads a learned mix of its
 layers.</p>
 <ul>
-<li><strong>Speech LLM</strong> (frozen, 4.4 B parameters): a causal audio encoder and a language-model decoder, adapted with LoRA.
-  The model never sees text: after BOS, the decoder's text input is the special padding token (<code>[STREAMING_PAD]</code>) at
-  every step, in training and at test time, and no transcripts or ASR output are used anywhere.</li>
-<li><strong>VAP transformer</strong> (trainable): self-attention layers per channel, then cross-channel layers, as in the original VAP
-  (<a href="https://arxiv.org/abs/2205.09812">Ekstedt &amp; Skantze, 2022</a>). Together with the layer mix and LoRA, 107 M trainable
-  parameters.</li>
-<li><strong>Outputs</strong>: the VAP head (a 256-way distribution over the joint voice activity of both speakers in four future
-  bins: 0–0.24, 0.24–0.72, 0.72–1.44 and 1.44–2.4 s) and a per-speaker VAD head.</li>
+<li><b>Speech LLM</b> (frozen, 4.4&nbsp;B parameters): a causal audio encoder and a language-model decoder, adapted with LoRA.
+The model never sees text: after BOS, the decoder's text input is the special padding token (<code>[STREAMING_PAD]</code>) at
+every step, in training and at test time, and no transcripts or ASR output are used anywhere.</li>
+<li><b>VAP transformer</b> (trainable): self-attention layers per channel, then cross-channel layers, as in the original VAP
+(<a href="https://arxiv.org/abs/2205.09812">Ekstedt &amp; Skantze, 2022</a>). Together with the layer mix and LoRA, 107&nbsp;M trainable
+parameters.</li>
+<li><b>Outputs</b>: the VAP head (a 256-way distribution over the joint voice activity of both speakers in four future
+bins: 0–0.24, 0.24–0.72, 0.72–1.44 and 1.44–2.4&nbsp;s) and a per-speaker VAD head.</li>
 </ul>
 <div class="arch"><svg viewBox="0 0 1460 240" role="img" aria-label="architecture"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs><rect class="bx io" x="150" y="4" width="462" height="232" rx="12"/><text class="s" x="381" y="20" text-anchor="middle">Speech LLM: Voxtral Mini 4B Realtime (12.5 Hz, frozen)</text><rect class="bx io" x="6" y="40" width="132" height="50" rx="9"/><text x="72.0" y="61.0" text-anchor="middle">Speaker 1 audio</text><text class="s" x="72.0" y="78.0" text-anchor="middle">16 kHz, causal, +5 ms</text><path class="ar" d="M138,65 L160,65"/><rect class="bx frz" x="162" y="40" width="150" height="50" rx="9"/><text x="237.0" y="61.0" text-anchor="middle">Audio encoder</text><text class="s" x="237.0" y="78.0" text-anchor="middle">causal</text><path class="ar" d="M312,65 L324,65"/><rect class="bx frz" x="326" y="40" width="150" height="50" rx="9"/><text x="401.0" y="61.0" text-anchor="middle">LM decoder</text><text class="s" x="401.0" y="78.0" text-anchor="middle">+ LoRA</text><path class="ar" d="M476,65 L488,65"/><rect class="bx " x="490" y="40" width="110" height="50" rx="9"/><text x="545.0" y="61.0" text-anchor="middle">Layer mix</text><text class="s" x="545.0" y="78.0" text-anchor="middle">all enc + dec layers</text><text class="lg" x="401" y="106" text-anchor="middle">text input: padding tokens only</text><path class="ar" d="M600,65 L630,65"/><rect class="bx " x="632" y="40" width="140" height="50" rx="9"/><text x="702.0" y="61.0" text-anchor="middle">Channel</text><text class="s" x="702.0" y="78.0" text-anchor="middle">self-attention</text><rect class="bx io" x="6" y="160" width="132" height="50" rx="9"/><text x="72.0" y="181.0" text-anchor="middle">Speaker 2 audio</text><text class="s" x="72.0" y="198.0" text-anchor="middle">16 kHz, causal, +5 ms</text><path class="ar" d="M138,185 L160,185"/><rect class="bx frz" x="162" y="160" width="150" height="50" rx="9"/><text x="237.0" y="181.0" text-anchor="middle">Audio encoder</text><text class="s" x="237.0" y="198.0" text-anchor="middle">(shared weights)</text><path class="ar" d="M312,185 L324,185"/><rect class="bx frz" x="326" y="160" width="150" height="50" rx="9"/><text x="401.0" y="181.0" text-anchor="middle">LM decoder</text><text class="s" x="401.0" y="198.0" text-anchor="middle">(shared weights)</text><path class="ar" d="M476,185 L488,185"/><rect class="bx " x="490" y="160" width="110" height="50" rx="9"/><text x="545.0" y="190.0" text-anchor="middle">Layer mix</text><text class="lg" x="401" y="226" text-anchor="middle"></text><path class="ar" d="M600,185 L630,185"/><rect class="bx " x="632" y="160" width="140" height="50" rx="9"/><text x="702.0" y="181.0" text-anchor="middle">Channel</text><text class="s" x="702.0" y="198.0" text-anchor="middle">self-attention</text><path class="ar" d="M772,65 C784.0,65 784.0,110 796,110"/><path class="ar" d="M772,185 C784.0,185 784.0,140 796,140"/><rect class="bx " x="798" y="100" width="190" height="50" rx="9"/><text x="893.0" y="121.0" text-anchor="middle">Cross-channel</text><text class="s" x="893.0" y="138.0" text-anchor="middle">Transformer</text><path class="ar" d="M988,115 C999.0,115 999.0,65 1010,65"/><path class="ar" d="M988,135 C999.0,135 999.0,185 1010,185"/><rect class="bx " x="1012" y="40" width="190" height="50" rx="9"/><text x="1107.0" y="61.0" text-anchor="middle">VAP head</text><text class="s" x="1107.0" y="78.0" text-anchor="middle">256 states × 4 bins (2.4 s)</text><rect class="bx " x="1012" y="160" width="190" height="50" rx="9"/><text x="1107.0" y="181.0" text-anchor="middle">VAD head</text><text class="s" x="1107.0" y="198.0" text-anchor="middle">per speaker</text><path class="ar" d="M1202,65 L1214,65"/><rect class="bx out" x="1216" y="20" width="236" height="38" rx="9"/><text x="1334.0" y="44.0" text-anchor="middle">EOT(s) = p_future[other]</text><rect class="bx out" x="1216" y="68" width="236" height="38" rx="9"/><text x="1334.0" y="92.0" text-anchor="middle">INT(s) = own 0.72–2.4 s activity</text><rect class="bx frz" x="798" y="214" width="22" height="14" rx="4"/><text class="lg" x="826" y="225">frozen</text><rect class="bx" x="880" y="214" width="22" height="14" rx="4"/><text class="lg" x="908" y="225">trained (107 M)</text><rect class="bx out" x="1012" y="214" width="22" height="14" rx="4"/><text class="lg" x="1040" y="225">TurnBench outputs</text></svg></div>
+
 <h2>2. Training</h2>
 <ul>
-<li><strong>Pre-training</strong>: about 6,400 hours of English two-channel dialogue (Seamless Interaction, Fisher English, Open Yap 1K,
-  the Switchboard corpus and the Online Conversation Dataset), with the standard VAP objective (cross-entropy over the
-  256 states) plus the VAD loss. The weights with the lowest loss on held-out conversations from the same sources are
-  used. Before fine-tuning, the model reaches 0.897 (EOT) / 0.886 (INT) on dev.</li>
-<li><strong>Fine-tuning</strong>: otoSpeech-full-duplex-turn-104h only (the TurnBench training set), with the same split as for MaAI-v2
-  (399 conversations for training, 21 held out for validation) and voice activity from the SRT annotations as for
-  MaAI-v2. The final weights are those with the lowest otoSpeech validation loss.</li>
+<li><b>Pre-training</b>: about 6,400 hours of English two-channel dialogue (Seamless Interaction, Fisher English, Open Yap 1K,
+the Switchboard corpus and the Online Conversation Dataset), with the standard VAP objective (cross-entropy over the
+256 states) plus the VAD loss. The weights with the lowest loss on held-out conversations from the same sources are
+used. Before fine-tuning, the model reaches 0.897 (EOT) / 0.886 (INT) on dev.</li>
+<li><b>Fine-tuning</b>: otoSpeech-full-duplex-turn-104h only (the TurnBench training set), with the same split as for MaAI-v2
+(399 conversations for training, 21 held out for validation) and voice activity from the SRT annotations as for
+MaAI-v2. The final weights are those with the lowest otoSpeech validation loss.</li>
 <li>No TurnBench dev or test audio or labels are used for training. Within a run, the weights are chosen by validation
-  loss only; the TurnBench dev set was used to choose how the outputs are read (the same readout as MaAI-v2) and the
-  thresholds.</li>
+loss only; the TurnBench dev set was used to choose how the outputs are read (the same readout as MaAI-v2) and the
+thresholds.</li>
 </ul>
 <p>The TurnBench dev score is already high early in pre-training and then stays flat, while the validation loss
 keeps decreasing:</p>
@@ -176,94 +155,91 @@ keeps decreasing:</p>
 <div class="chart"><h4>Pre-training VAP loss</h4><div class="legend"><i style="background:var(--blue)"></i>train (mean over 500 updates)<i style="background:var(--gold)"></i>validation (64 held-out conversations)</div><div id="chart-pre-loss"></div></div>
 <div class="chart"><h4>TurnBench v2 dev AUC @ +200 ms</h4><div class="legend"><i style="background:var(--blue)"></i>EOT<i style="background:var(--gold)"></i>INT<i class="dash"></i>MaAI-v2 (0.871 / 0.852) · ◆ weights used</div><div id="chart-pre-auc"></div></div>
 </div>
-<p class="note">Hover over a point to see its value.</p>
 <div class="charts">
 <div class="chart"><h4>Fine-tuning: otoSpeech-104h VAP loss</h4><div class="legend"><i style="background:var(--blue)"></i>train (mean over 50 updates)<i style="background:var(--gold)"></i>validation (21 held-out conversations) · ◆ submitted</div><div id="chart-ft-loss"></div></div>
 </div>
+<noscript><figure><img src="assets/learning_curve.png" alt="Learning curves"></figure></noscript>
 <p class="note">Hover over a point to see its value.</p>
+
 <h2>3. From VAP outputs to TurnBench probabilities</h2>
-<p>TurnBench asks, for each speaker <em>s</em>, for the probability that <em>s</em>'s turn is ending (EOT) and the probability that <em>s</em>
+<p>TurnBench asks, for each speaker <i>s</i>, for the probability that <i>s</i>'s turn is ending (EOT) and the probability that <i>s</i>
 is taking the floor (INT). As for MaAI-v2, we read both directly from the VAP output (no extra classifier, no
 calibration):</p>
 <ul>
-<li><strong>EOT for speaker <em>s</em></strong> = <code>p_future</code> of the <em>other</em> speaker: the probability, given by the VAP head, that the other
-  speaker is the one active in the two far bins (0.72–2.4 s) (MaAI's <code>p_future</code>).</li>
-<li><strong>INT for speaker <em>s</em></strong> = the mean of <em>s</em>'s own projected activity in the two far bins (0.72–2.4 s), i.e. the
-  marginal over the 256 states of <em>s</em> being active (MaAI's <code>p_bins</code>).</li>
+<li><b>EOT for speaker <i>s</i></b> = <code>p_future</code> of the <i>other</i> speaker: the probability, given by the VAP head, that the other
+speaker is the one active in the 0.72–2.4&nbsp;s bins (MaAI's <code>p_future</code>).</li>
+<li><b>INT for speaker <i>s</i></b> = the mean of <i>s</i>'s own projected activity in the two far bins (0.72–2.4&nbsp;s), i.e. the
+marginal over the 256 states of <i>s</i> being active (MaAI's <code>p_bins</code>).</li>
 </ul>
 <p>Higher values mean "more likely a shift" (EOT) and "more likely an interruption" (INT). These are the mappings chosen on
-dev for MaAI-v2 among six candidates per task, used unchanged; with this model they are again the best of the six. Using the near future (<code>p_now</code>, 0–0.72 s) instead, as the TurnBench VAP baseline does,
+dev for MaAI-v2 among six candidates per task, used unchanged; with this model they are again the best of the six. Using the near future (<code>p_now</code>, 0–0.72&nbsp;s) instead, as the TurnBench VAP baseline does,
 gives 0.837 (EOT) / 0.797 (INT) with the same model.</p>
-<p><strong>Frame alignment.</strong> The model predicts every 80 ms; the prediction made with audio up to time <em>t</em> is written to the
-frame ending at <em>t</em> (frame <em>i</em> = [<em>i</em>/12.5, (<em>i</em>+1)/12.5)). Frames past the last prediction repeat it.</p>
+<p><b>Frame alignment.</b> The model predicts every 80&nbsp;ms; the prediction made with audio up to time <i>t</i> is written to the
+frame ending at <i>t</i> (frame <i>i</i> = [<i>i</i>/12.5, (<i>i</i>+1)/12.5)). Frames past the last prediction repeat it.</p>
+
 <h2>4. Causality</h2>
 <p>Every frame depends only on audio up to the end of that frame:</p>
 <ul>
-<li>The 48 kHz audio is resampled to 16 kHz with a causal FIR filter (the anti-aliasing filter of
-  <code>scipy.signal.resample_poly</code>, applied causally: no look-ahead, 0.625 ms delay), as for MaAI-v2.</li>
+<li>The 48&nbsp;kHz audio is resampled to 16&nbsp;kHz with a causal FIR filter (the anti-aliasing filter of
+<code>scipy.signal.resample_poly</code>, applied causally: no look-ahead, 0.625&nbsp;ms delay), as for MaAI-v2.</li>
 <li>The audio encoder is causal and the decoder is autoregressive. Its log-mel features use centred windows, so a step
-  would see less than 5 ms of audio beyond its frame end; we therefore delay the whole input by 5 ms (5 ms of silence
-  prepended, length unchanged). Each conversation is run as one continuous stream (KV caches), as a live system does.</li>
+would see less than 5&nbsp;ms of audio beyond its frame end; we therefore delay the whole input by 5&nbsp;ms (5&nbsp;ms of silence
+prepended, length unchanged). Each conversation is run as one continuous stream (KV caches), as a live system does.</li>
 </ul>
-<p><strong>Prefix-truncation test.</strong> We ran the exact submission pipeline on the first 120 s of three dev conversations and
-on the same audio cut at 47.37 s and 93.21 s (not on frame boundaries). For the outputs computed before the cut (592 and
+<p><b>Prefix-truncation test.</b> We ran the exact submission pipeline on the first 120&nbsp;s of three dev conversations and
+on the same audio cut at 47.37&nbsp;s and 93.21&nbsp;s (not on frame boundaries). For the outputs computed before the cut (592 and
 1,165 outputs per conversation), the largest difference over <code>p_now</code>, <code>p_future</code> and <code>p_bins</code> was 1.1e-2. This
 difference comes from the bf16 arithmetic, not from future audio: it is as large at the start of the conversation as
 just before the cut, and when the audio after the cut is instead replaced by noise or by silence (same length), every
 earlier output is exactly unchanged (difference 0).</p>
-<p><strong>Speed.</strong> Running live, one 80 ms step at a time for both speakers (including the log-mel feature extraction), one
-step takes 27.7 ms on an NVIDIA RTX A6000 GPU (median; 95th percentile 27.9 ms; real-time factor 0.35). On a CPU (four
-performance cores of an Intel Core Ultra 9 275HX) it takes 448 ms (95th percentile 611 ms; real-time factor 5.6), so
+<p><b>Speed.</b> Running live, one 80&nbsp;ms step at a time for both speakers (including the log-mel feature extraction), one
+step takes 27.7&nbsp;ms on an NVIDIA RTX A6000 GPU (median; 95th percentile 27.9&nbsp;ms; real-time factor 0.35). On a CPU (four
+performance cores of an Intel Core Ultra 9 275HX) it takes 448&nbsp;ms (95th percentile 611&nbsp;ms; real-time factor 5.6), so
 unlike MaAI-v2 this model needs a GPU to run in real time.</p>
+
 <h2>5. Thresholds</h2>
-<p>Declared thresholds (chosen on dev, best balanced accuracy at +200 ms): <strong>EOT 0.3065</strong>, <strong>INT 0.2788</strong> (dev balanced
+<p>Declared thresholds (chosen on dev, best balanced accuracy at +200&nbsp;ms): <b>EOT 0.3065</b>, <b>INT 0.2788</b> (dev balanced
 accuracy 0.825 and 0.805).</p>
+
 <h2>6. Dev results</h2>
 <p>TurnBench v2 dev, AUC (official scorer):</p>
 <div class="card"><table>
-<thead>
-<tr>
-<th></th>
-<th>+0 ms</th>
-<th>+200 ms</th>
-<th>+500 ms</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>EOT</td>
-<td>0.891</td>
-<td><strong>0.903</strong></td>
-<td>0.897</td>
-</tr>
-<tr>
-<td>INT</td>
-<td>0.765</td>
-<td><strong>0.891</strong></td>
-<td>0.942</td>
-</tr>
-</tbody>
+<tr><th></th><th>+0&nbsp;ms</th><th>+200&nbsp;ms</th><th>+500&nbsp;ms</th></tr>
+<tr><td>EOT</td><td>0.891</td><td><b>0.903</b></td><td>0.897</td></tr>
+<tr><td>INT</td><td>0.765</td><td><b>0.891</b></td><td>0.942</td></tr>
 </table></div>
+
 <h2>7. Data and licences</h2>
 <ul>
 <li>Pre-training data: <a href="https://huggingface.co/datasets/facebook/seamless-interaction">Seamless Interaction</a> (CC BY-NC 4.0),
-  Fisher English Training Speech Parts 1 and 2 (<a href="https://catalog.ldc.upenn.edu/LDC2004S13">LDC2004S13</a>,
-  <a href="https://catalog.ldc.upenn.edu/LDC2005S13">LDC2005S13</a>), <a href="https://theagenticdatacompany.com/open-yap-1k">Open Yap 1K</a>
-  (The Agentic Data Company, under its data use agreement), the <a href="https://catalog.ldc.upenn.edu/LDC97S62">Switchboard corpus</a>
-  and the <a href="https://www.arxiv.org/abs/2506.21191">Online Conversation Dataset</a>. Of these, Switchboard, Seamless Interaction and the
-  Online Conversation Dataset are the training data of the public MaAI English model.</li>
+Fisher English Training Speech Parts 1 and 2 (<a href="https://catalog.ldc.upenn.edu/LDC2004S13">LDC2004S13</a>,
+<a href="https://catalog.ldc.upenn.edu/LDC2005S13">LDC2005S13</a>), <a href="https://theagenticdatacompany.com/open-yap-1k">Open Yap 1K</a>
+(The Agentic Data Company, under its data use agreement), the <a href="https://catalog.ldc.upenn.edu/LDC97S62">Switchboard corpus</a>
+and the <a href="https://www.arxiv.org/abs/2506.21191">Online Conversation Dataset</a>. Of these, Switchboard, Seamless Interaction and the
+Online Conversation Dataset are the training data of the public MaAI English model.</li>
 <li>Fine-tuning data: <a href="https://huggingface.co/datasets/otoearth/otoSpeech-full-duplex-turn-104h">otoSpeech-full-duplex-turn-104h</a>
-  (oto Speech License v1.0, non-commercial research use). Because of this licence, the fine-tuned weights are not
-  released.</li>
+(oto Speech License v1.0, non-commercial research use). Because of this licence, the fine-tuned weights are not
+released.</li>
 <li>Evaluation: TurnBench v2 dev/test (<a href="https://huggingface.co/datasets/mundo-ai/turn-benchmark-dev">mundo-ai/turn-benchmark-dev</a>,
-  <a href="https://huggingface.co/datasets/mundo-ai/turn-benchmark-test">mundo-ai/turn-benchmark-test</a>).</li>
+<a href="https://huggingface.co/datasets/mundo-ai/turn-benchmark-test">mundo-ai/turn-benchmark-test</a>).</li>
 <li>Speech LLM: <a href="https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602">Voxtral Mini 4B Realtime</a> by Mistral AI
-  (Apache 2.0).</li>
+(Apache 2.0).</li>
 </ul>
-<h2>References</h2><ol class="refs"><li>Freeman Jiang et al. <span class="t">TurnBench: A Multi-Domain Benchmark for Turn-Taking Dynamics in Spoken Dialogue.</span> arXiv preprint,</li><li><a href="https://arxiv.org/abs/2608.25218">arXiv:2608.25218</a></li><li>Koji Inoue et al. <span class="t">Real-time and Continuous Turn-taking Prediction Using Voice Activity Projection.</span> International
-  Workshop on Spoken Dialogue Systems Technology (IWSDS), 2024. <a href="https://arxiv.org/abs/2401.04868">arXiv:2401.04868</a></li><li>Erik Ekstedt &amp; Gabriel Skantze. <span class="t">Voice Activity Projection: Self-supervised Learning of Turn-taking Events.</span>
-  Interspeech, 2022. <a href="https://arxiv.org/abs/2205.09812">arXiv:2205.09812</a></li><li>Edward J. Hu et al. <span class="t">LoRA: Low-Rank Adaptation of Large Language Models.</span> ICLR, 2022.
-  <a href="https://arxiv.org/abs/2106.09685">arXiv:2106.09685</a></li><li>Voxtral Mini 4B Realtime: <a href="https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602">https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602</a></li><li>MaAI: <a href="https://github.com/MaAI-Kyoto/MaAI">https://github.com/MaAI-Kyoto/MaAI</a></li></ol>
+
+<h2>References</h2>
+<ol class="refs">
+<li>Freeman Jiang et al. <span class="t">TurnBench: A Multi-Domain Benchmark for Turn-Taking Dynamics in Spoken Dialogue.</span> arXiv preprint, 2026.
+<a href="https://arxiv.org/abs/2608.25218">arXiv:2608.25218</a></li>
+<li>Koji Inoue et al. <span class="t">Real-time and Continuous Turn-taking Prediction Using Voice Activity Projection.</span> International
+Workshop on Spoken Dialogue Systems Technology (IWSDS), 2024. <a href="https://arxiv.org/abs/2401.04868">arXiv:2401.04868</a></li>
+<li>Erik Ekstedt &amp; Gabriel Skantze. <span class="t">Voice Activity Projection: Self-supervised Learning of Turn-taking Events.</span>
+Interspeech, 2022. <a href="https://arxiv.org/abs/2205.09812">arXiv:2205.09812</a></li>
+<li>Edward J. Hu et al. <span class="t">LoRA: Low-Rank Adaptation of Large Language Models.</span> ICLR, 2022.
+<a href="https://arxiv.org/abs/2106.09685">arXiv:2106.09685</a></li>
+<li>Voxtral Mini 4B Realtime: <a href="https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602">https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602</a></li>
+<li>MaAI: <a href="https://github.com/MaAI-Kyoto/MaAI">https://github.com/MaAI-Kyoto/MaAI</a></li>
+</ol>
+
 <footer>MaAI-v3 large · TurnBench v2 submission · <a href="https://github.com/MaAI-Kyoto/MaAI">MaAI</a></footer>
 </main>
 <script>window.CHART_LABELS={"upd": "updates", "updates": "updates", "val": "val", "train": "train", "preLoss": "pre-training validation loss", "preAuc": "dev AUC", "ftLoss": "fine-tuning validation loss"};</script>

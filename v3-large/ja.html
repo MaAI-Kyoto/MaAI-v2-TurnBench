@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>MaAI-v3 large：TurnBench v2 に向けた、音声 LLM を使った VAP モデル</title>
+<meta name="description" content="対話 6,400 時間で事前学習し、TurnBench v2 に向けて finetune した、ストリーミングの音声 LLM を使う完全に因果的な音声活動予測（VAP）モデル">
+<title>MaAI-v3 large：TurnBench v2 に向けた音声 LLM ベースの VAP モデル</title>
 <link rel="icon" href="assets/maai_logo.png">
 <style>
 :root{--bg:#ffffff;--fg:#1f2328;--mut:#656d76;--card:#f6f8fa;--line:#d0d7de;--blue:#1f77b4;--gold:#d4a20b;
@@ -82,7 +83,6 @@ max-width:1040px;margin:10px auto 0}
 </style>
 </head>
 <body>
-
 <header class="hero">
 <img class="logo" src="assets/maai_logo.png" alt="MaAI logo">
 <h1>MaAI-v3 large</h1>
@@ -90,7 +90,7 @@ max-width:1040px;margin:10px auto 0}
 <p class="who">Kazushi Kato &amp; Koji Inoue</p>
 <p class="who"><span class="org">Kyoto University</span> · 2026 年 12 月 18 日</p>
 <div class="btns">
-<a class="btn primary" href="https://github.com/MaAI-Kyoto/MaAI">MaAI</a>
+<a class="btn primary" href="https://github.com/MaAI-Kyoto/MaAI">コード（MaAI）</a>
 <a class="btn" href="https://github.com/SesameAILabs/turnbench">TurnBench</a>
 <a class="btn" href="https://turnbench.sesame.com/">リーダーボード</a>
 </div>
@@ -98,71 +98,50 @@ max-width:1040px;margin:10px auto 0}
 </header>
 <main>
 <section class="stats">
-<div class="stat "><div class="v">0.903</div><div class="k">dev EOT AUC（+200 ms）</div></div>
-<div class="stat "><div class="v">0.891</div><div class="k">dev INT AUC（+200 ms）</div></div>
+<div class="stat "><div class="v">0.903</div><div class="k">dev EOT AUC @ +200 ms</div></div>
+<div class="stat "><div class="v">0.891</div><div class="k">dev INT AUC @ +200 ms</div></div>
 <div class="stat gold"><div class="v">1.07 億</div><div class="k">学習するパラメータ（音声 LLM 44 億は凍結）</div></div>
 <div class="stat gold"><div class="v">27.7 ms</div><div class="k">80 ms ごとの処理時間（GPU・RTX A6000）</div></div>
 </section>
-<p>このページは、TurnBench v2 への 2 つ目の提出モデル <strong>MaAI-v3 large</strong> の説明です。ストリーミングの音声 LLM
+<p>このページは、TurnBench v2 への 2 つ目の提出モデル <b>MaAI-v3 large</b> の説明です。ストリーミングの音声 LLM
 <a href="https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602">Voxtral Mini 4B Realtime</a> の上に作った
 音声活動予測（Voice Activity Projection、VAP）モデルで、英語の対話 6,400 時間で事前学習したあと、TurnBench の学習用データ
-（otoSpeech-full-duplex-turn-104h）で finetune しました。完全に因果的で 80 ms ごとに出力しますが、1 つ目の提出
+（otoSpeech-full-duplex-turn-104h）で finetune しました。完全に因果的で 80&nbsp;ms ごとに出力しますが、1 つ目の提出
 <a href="https://maai-kyoto.github.io/MaAI-v2-TurnBench/ja.html">MaAI-v2</a> と違って大きなモデルで（凍結した 44 億パラメータの音声 LLM の上で、
 学習するパラメータは 1.07 億）、GPU が要ります。</p>
 <div class="card"><table>
-<thead>
-<tr>
-<th></th>
-<th>dev EOT AUC @ +200 ms</th>
-<th>dev INT AUC @ +200 ms</th>
-</tr>
-</thead>
-<tbody>
-<tr class="ours"><td>MaAI-v3 large（今回の提出）</td>
-<td><strong>0.903</strong></td>
-<td><strong>0.891</strong></td>
-</tr>
-<tr>
-<td>MaAI-v3 large の finetune 前（事前学習だけ）</td>
-<td>0.897</td>
-<td>0.886</td>
-</tr>
-<tr>
-<td>MaAI-v2（1 つ目の提出）</td>
-<td>0.871</td>
-<td>0.852</td>
-</tr>
-<tr>
-<td>VAP ベースライン（TurnBench の論文）</td>
-<td>0.804</td>
-<td>0.760</td>
-</tr>
-</tbody>
+<tr><th></th><th>dev EOT AUC @ +200&nbsp;ms</th><th>dev INT AUC @ +200&nbsp;ms</th></tr>
+<tr class="ours"><td>MaAI-v3 large（今回の提出）</td><td>0.903</td><td>0.891</td></tr>
+<tr><td>MaAI-v3 large の finetune 前（事前学習だけ）</td><td>0.897</td><td>0.886</td></tr>
+<tr><td>MaAI-v2（1 つ目の提出）</td><td>0.871</td><td>0.852</td></tr>
+<tr><td>VAP ベースライン（TurnBench の論文）</td><td>0.804</td><td>0.760</td></tr>
 </table></div>
 <p class="note">このページの数値は、すべて公開されている TurnBench v2 の dev セットでのものです。test セットの点数は、
-リーダーボードに掲載されたら追記します。</p>
+<a href="https://turnbench.sesame.com/">リーダーボード</a>に掲載されたら追記します。</p>
+
 <h2>1. モデル</h2>
 <p>MaAI の VAP の考え方（<a href="https://arxiv.org/abs/2401.04868">Inoue et al., 2024</a>）はそのままに、音声エンコーダーをストリーミングの
-音声 LLM である Voxtral Mini 4B Realtime（Mistral AI）に置き換えたモデルです。12.5 Hz（80 ms ごとに 1 回出力）で動きます。
+音声 LLM である <a href="https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602">Voxtral Mini 4B Realtime</a>（Mistral AI）に置き換えたモデルです。12.5 Hz（80&nbsp;ms ごとに 1 回出力）で動きます。
 話者ごとのチャネルを別々に音声 LLM に通し、その層を学習した重みで混ぜたものを VAP の Transformer が読みます。</p>
 <ul>
-<li><strong>音声 LLM</strong>（凍結、44 億パラメータ）：因果的な音声エンコーダーと言語モデルのデコーダーからなり、LoRA で適応させます。
-  テキストは一切使いません。デコーダーへのテキストの入力は、学習でも test でも、BOS のあとはすべてパディング用の特殊トークン
-  （<code>[STREAMING_PAD]</code>）で、書き起こしも ASR の出力もどこにも使っていません。</li>
-<li><strong>VAP の Transformer</strong>（学習する部分）：チャネル内の自己注意層のあとにチャネル間の層が続く、元の VAP（Ekstedt &amp; Skantze, 2022）と
-  同じ形です。層の重みと LoRA を合わせて、学習するパラメータは 1.07 億です。</li>
-<li><strong>出力</strong>：VAP ヘッド（両話者が今後話すかどうかを 0–0.24、0.24–0.72、0.72–1.44、1.44–2.4 秒の 4 区間で表した、256 通りの
-  状態の確率分布）と、話者ごとの VAD ヘッドです。</li>
+<li><b>音声 LLM</b>（凍結、44 億パラメータ）：因果的な音声エンコーダーと言語モデルのデコーダーからなり、LoRA で適応させます。
+テキストは一切使いません。デコーダーへのテキストの入力は、学習でも test でも、BOS のあとはすべてパディング用の特殊トークン
+（<code>[STREAMING_PAD]</code>）で、書き起こしも ASR の出力もどこにも使っていません。</li>
+<li><b>VAP の Transformer</b>（学習する部分）：チャネル内の自己注意層のあとにチャネル間の層が続く、元の VAP（<a href="https://arxiv.org/abs/2205.09812">Ekstedt &amp; Skantze, 2022</a>）と
+同じ形です。層の重みと LoRA を合わせて、学習するパラメータは 1.07 億です。</li>
+<li><b>出力</b>：VAP ヘッド（両話者が今後話すかどうかを 0–0.24、0.24–0.72、0.72–1.44、1.44–2.4 秒の 4 区間で表した、256 通りの
+状態の確率分布）と、話者ごとの VAD ヘッドです。</li>
 </ul>
 <div class="arch"><svg viewBox="0 0 1460 240" role="img" aria-label="architecture"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs><rect class="bx io" x="150" y="4" width="462" height="232" rx="12"/><text class="s" x="381" y="20" text-anchor="middle">音声 LLM：Voxtral Mini 4B Realtime（12.5 Hz、凍結）</text><rect class="bx io" x="6" y="40" width="132" height="50" rx="9"/><text x="72.0" y="61.0" text-anchor="middle">話者 1 の音声</text><text class="s" x="72.0" y="78.0" text-anchor="middle">16 kHz・因果的・+5 ms</text><path class="ar" d="M138,65 L160,65"/><rect class="bx frz" x="162" y="40" width="150" height="50" rx="9"/><text x="237.0" y="61.0" text-anchor="middle">音声エンコーダー</text><text class="s" x="237.0" y="78.0" text-anchor="middle">因果的</text><path class="ar" d="M312,65 L324,65"/><rect class="bx frz" x="326" y="40" width="150" height="50" rx="9"/><text x="401.0" y="61.0" text-anchor="middle">言語モデルのデコーダー</text><text class="s" x="401.0" y="78.0" text-anchor="middle">+ LoRA</text><path class="ar" d="M476,65 L488,65"/><rect class="bx " x="490" y="40" width="110" height="50" rx="9"/><text x="545.0" y="61.0" text-anchor="middle">層の重み付き和</text><text class="s" x="545.0" y="78.0" text-anchor="middle">エンコーダー・デコーダーの全層</text><text class="lg" x="401" y="106" text-anchor="middle">テキスト入力はパディングのトークンだけ</text><path class="ar" d="M600,65 L630,65"/><rect class="bx " x="632" y="40" width="140" height="50" rx="9"/><text x="702.0" y="61.0" text-anchor="middle">チャネル内</text><text class="s" x="702.0" y="78.0" text-anchor="middle">自己注意</text><rect class="bx io" x="6" y="160" width="132" height="50" rx="9"/><text x="72.0" y="181.0" text-anchor="middle">話者 2 の音声</text><text class="s" x="72.0" y="198.0" text-anchor="middle">16 kHz・因果的・+5 ms</text><path class="ar" d="M138,185 L160,185"/><rect class="bx frz" x="162" y="160" width="150" height="50" rx="9"/><text x="237.0" y="181.0" text-anchor="middle">音声エンコーダー</text><text class="s" x="237.0" y="198.0" text-anchor="middle">（重みは共有）</text><path class="ar" d="M312,185 L324,185"/><rect class="bx frz" x="326" y="160" width="150" height="50" rx="9"/><text x="401.0" y="181.0" text-anchor="middle">言語モデルのデコーダー</text><text class="s" x="401.0" y="198.0" text-anchor="middle">（重みは共有）</text><path class="ar" d="M476,185 L488,185"/><rect class="bx " x="490" y="160" width="110" height="50" rx="9"/><text x="545.0" y="190.0" text-anchor="middle">層の重み付き和</text><text class="lg" x="401" y="226" text-anchor="middle"></text><path class="ar" d="M600,185 L630,185"/><rect class="bx " x="632" y="160" width="140" height="50" rx="9"/><text x="702.0" y="181.0" text-anchor="middle">チャネル内</text><text class="s" x="702.0" y="198.0" text-anchor="middle">自己注意</text><path class="ar" d="M772,65 C784.0,65 784.0,110 796,110"/><path class="ar" d="M772,185 C784.0,185 784.0,140 796,140"/><rect class="bx " x="798" y="100" width="190" height="50" rx="9"/><text x="893.0" y="121.0" text-anchor="middle">チャネル間</text><text class="s" x="893.0" y="138.0" text-anchor="middle">Transformer</text><path class="ar" d="M988,115 C999.0,115 999.0,65 1010,65"/><path class="ar" d="M988,135 C999.0,135 999.0,185 1010,185"/><rect class="bx " x="1012" y="40" width="190" height="50" rx="9"/><text x="1107.0" y="61.0" text-anchor="middle">VAP ヘッド</text><text class="s" x="1107.0" y="78.0" text-anchor="middle">256 状態 × 未来 4 区間（2.4 秒）</text><rect class="bx " x="1012" y="160" width="190" height="50" rx="9"/><text x="1107.0" y="181.0" text-anchor="middle">VAD ヘッド</text><text class="s" x="1107.0" y="198.0" text-anchor="middle">話者ごと</text><path class="ar" d="M1202,65 L1214,65"/><rect class="bx out" x="1216" y="20" width="236" height="38" rx="9"/><text x="1334.0" y="44.0" text-anchor="middle">EOT(s) ＝ 相手の p_future</text><rect class="bx out" x="1216" y="68" width="236" height="38" rx="9"/><text x="1334.0" y="92.0" text-anchor="middle">INT(s) ＝ 本人の 0.72–2.4 秒の発話</text><rect class="bx frz" x="798" y="214" width="22" height="14" rx="4"/><text class="lg" x="826" y="225">凍結</text><rect class="bx" x="880" y="214" width="22" height="14" rx="4"/><text class="lg" x="908" y="225">学習（1.07 億）</text><rect class="bx out" x="1012" y="214" width="22" height="14" rx="4"/><text class="lg" x="1040" y="225">TurnBench の出力</text></svg></div>
+
 <h2>2. 学習</h2>
 <ul>
-<li><strong>事前学習</strong>：英語の 2 チャネルの対話 約 6,400 時間（Seamless Interaction、Fisher English、Open Yap 1K、Switchboard コーパス、
-  Online Conversation Dataset）で、VAP の通常の損失（256 状態の交差エントロピー）と VAD の損失を使って学習しました。
-  同じデータから取り分けた会話での損失が最小の重みを使います。finetune 前の時点で、dev の AUC は EOT 0.897、INT 0.886 です。</li>
-<li><strong>finetune</strong>：otoSpeech-full-duplex-turn-104h だけ（TurnBench の学習用データ）。MaAI-v2 と同じ分け方（399 会話で学習し、
-  21 会話を検証用に取り分け）で、発話区間も MaAI-v2 と同じく SRT のアノテーションから作りました。最終的な重みは、otoSpeech の
-  検証損失が最小のものです。</li>
+<li><b>事前学習</b>：英語の 2 チャネルの対話 約 6,400 時間（Seamless Interaction、Fisher English、Open Yap 1K、Switchboard コーパス、
+Online Conversation Dataset）で、VAP の通常の損失（256 状態の交差エントロピー）と VAD の損失を使って学習しました。
+同じデータから取り分けた会話での損失が最小の重みを使います。finetune 前の時点で、dev の AUC は EOT 0.897、INT 0.886 です。</li>
+<li><b>finetune</b>：otoSpeech-full-duplex-turn-104h だけ（TurnBench の学習用データ）。MaAI-v2 と同じ分け方（399 会話で学習し、
+21 会話を検証用に取り分け）で、発話区間も MaAI-v2 と同じく SRT のアノテーションから作りました。最終的な重みは、otoSpeech の
+検証損失が最小のものです。</li>
 <li>TurnBench の dev・test の音声やラベルは学習に一切使っていません。1 つの学習の中で重みを選ぶのは検証損失だけです。TurnBench の dev は、出力の読み方（MaAI-v2 と同じ）としきい値を決めるのに使いました。</li>
 </ul>
 <p>TurnBench の dev の AUC は事前学習の早い段階でほぼ上がりきり、そのあとは横ばいです。一方、検証損失は下がり続けます。</p>
@@ -170,88 +149,85 @@ max-width:1040px;margin:10px auto 0}
 <div class="chart"><h4>事前学習の VAP 損失</h4><div class="legend"><i style="background:var(--blue)"></i>学習（500 回ごとの平均）<i style="background:var(--gold)"></i>検証（取り分けた 64 会話）</div><div id="chart-pre-loss"></div></div>
 <div class="chart"><h4>TurnBench v2 dev の AUC（+200 ms）</h4><div class="legend"><i style="background:var(--blue)"></i>EOT<i style="background:var(--gold)"></i>INT<i class="dash"></i>MaAI-v2（EOT 0.871、INT 0.852） · ◆ 使った重み</div><div id="chart-pre-auc"></div></div>
 </div>
-<p class="note">点にマウスを乗せると値が表示されます。</p>
 <div class="charts">
 <div class="chart"><h4>finetune の otoSpeech-104h の VAP 損失</h4><div class="legend"><i style="background:var(--blue)"></i>学習（50 回ごとの平均）<i style="background:var(--gold)"></i>検証（取り分けた 21 会話） · ◆ 提出モデル</div><div id="chart-ft-loss"></div></div>
 </div>
+<noscript><figure><img src="assets/learning_curve_ja.png" alt="学習曲線"></figure></noscript>
 <p class="note">点にマウスを乗せると値が表示されます。</p>
+
 <h2>3. VAP の出力から TurnBench の確率へ</h2>
-<p>TurnBench は、各話者 <em>s</em> について「<em>s</em> のターンが終わる確率」（EOT）と「<em>s</em> が発話権を取る確率」（INT）を求めます。
+<p>TurnBench は、各話者 <i>s</i> について「<i>s</i> のターンが終わる確率」（EOT）と「<i>s</i> が発話権を取る確率」（INT）を求めます。
 MaAI-v2 と同じく、どちらも VAP の出力からそのまま読み取ります（識別器の追加や確率の校正はしていません）。</p>
 <ul>
-<li><strong>話者 <em>s</em> の EOT</strong> ＝ 相手の <code>p_future</code>：遠い 2 区間（0.72–2.4 秒先）で話しているのが相手である確率で、VAP ヘッドの出力から求めます（MaAI と同じ <code>p_future</code>）。</li>
-<li><strong>話者 <em>s</em> の INT</strong> ＝ <em>s</em> 本人が遠い 2 区間（0.72–2.4 秒先）で話している確率の平均：256 状態のうち <em>s</em> が話している状態の
-  確率を足し合わせて求めます（MaAI と同じ <code>p_bins</code>）。</li>
+<li><b>話者 <i>s</i> の EOT</b> ＝ <i>相手</i>の <code>p_future</code>：遠い 2 区間（0.72–2.4 秒先）で話しているのが相手である確率で、VAP ヘッドの出力から求めます（MaAI の <code>p_future</code>）。</li>
+<li><b>話者 <i>s</i> の INT</b> ＝ <i>s</i> 本人が遠い 2 区間（0.72–2.4 秒先）で話している確率の平均：256 状態のうち <i>s</i> が話している状態の
+確率を足し合わせて求めます（MaAI の <code>p_bins</code>）。</li>
 </ul>
 <p>値が大きいほど、交代が起きやすい（EOT）、割り込みである（INT）ことを表します。この対応は MaAI-v2 のときに、タスクごとに 6 つの候補から dev で選んだもので、
 そのまま使いました。このモデルでも、6 つの候補の中でこの対応がいちばん高くなります。TurnBench の VAP ベースラインと同じく近い未来（<code>p_now</code>、0–0.72 秒先）を使うと、同じモデルで 0.837（EOT）/
 0.797（INT）になります。</p>
-<p><strong>フレームとの対応</strong>：80 ms ごとに予測します。時刻 <em>t</em> までの音声による予測を、<em>t</em> で終わるフレームの値にします
-（フレーム <em>i</em> ＝ [<em>i</em>/12.5, (<em>i</em>+1)/12.5)）。最後の予測より後ろのフレームには最後の値を入れます。</p>
+<p><b>フレームとの対応</b>：80&nbsp;ms ごとに予測します。時刻 <i>t</i> までの音声による予測を、<i>t</i> で終わるフレームの値にします
+（フレーム <i>i</i> ＝ [<i>i</i>/12.5, (<i>i</i>+1)/12.5)）。最後の予測より後ろのフレームには最後の値を入れます。</p>
+
 <h2>4. 因果性</h2>
 <p>どのフレームの値も、そのフレームの終わりまでの音声だけで決まります。</p>
 <ul>
-<li>48 kHz の音声を、MaAI-v2 と同じ因果的な FIR フィルタ（<code>scipy.signal.resample_poly</code> と同じ折り返し防止フィルタを因果的に
-  かけたもの：先読みなし、遅れ 0.625 ms）で 16 kHz にします。</li>
+<li>48&nbsp;kHz の音声を、MaAI-v2 と同じ因果的な FIR フィルタ（<code>scipy.signal.resample_poly</code> と同じ折り返し防止フィルタを因果的に
+かけたもの：先読みなし、遅れ 0.625&nbsp;ms）で 16&nbsp;kHz にします。</li>
 <li>音声エンコーダーは因果的で、デコーダーは自己回帰です。ただしログメル特徴量の窓が中心合わせなので、そのままでは各ステップが
-  フレームの終わりより 5 ms 未満だけ先の音声を見ます。そこで入力全体を 5 ms 遅らせました（頭に 5 ms の無音を足し、長さは変えない）。
-  各会話を頭から終わりまで 1 本のストリーミング（KV キャッシュ）で通します。リアルタイムで動かすときと同じです。</li>
+フレームの終わりより 5&nbsp;ms 未満だけ先の音声を見ます。そこで入力全体を 5&nbsp;ms 遅らせました（頭に 5&nbsp;ms の無音を足し、長さは変えない）。
+各会話を頭から終わりまで 1 本のストリーミング（KV キャッシュ）で通します。リアルタイムで動かすときと同じです。</li>
 </ul>
-<p><strong>音声を途中で切る実験</strong>：提出と同じ手順で、dev の 3 会話の冒頭 120 秒と、同じ音声を 47.37 秒・93.21 秒（フレームの境目ではない
+<p><b>音声を途中で切る実験</b>：提出と同じ手順で、dev の 3 会話の冒頭 120 秒と、同じ音声を 47.37 秒・93.21 秒（フレームの境目ではない
 位置）で切ったものを推論しました。切った位置より前に計算される出力（1 会話あたり 592 個と 1,165 個）について、<code>p_now</code>・<code>p_future</code>・
 <code>p_bins</code> の最大の差は 1.1e-2 でした。この差は未来の音声によるものではなく、bf16 の計算の丸めによるものです。差は切った位置の直前でも
 会話の頭でも同じくらいで、切る代わりに切った位置より後ろの音声を雑音や無音に置き換えると（長さは同じ）、それより前の出力は
 すべて完全に一致しました（差 0）。</p>
-<p><strong>速さ</strong>：リアルタイムで 80 ms ずつ両話者を処理すると（ログメル特徴量の計算を含む）、1 ステップの処理時間は NVIDIA RTX A6000 で
-中央値 27.7 ms（95 パーセンタイル 27.9 ms、実時間比 0.35）でした。CPU（Intel Core Ultra 9 275HX の性能コア 4 つ）では中央値 448 ms
-（95 パーセンタイル 611 ms、実時間比 5.6）で、MaAI-v2 と違い、リアルタイムで動かすには GPU が要ります。</p>
+<p><b>速さ</b>：リアルタイムで 80&nbsp;ms ずつ両話者を処理すると（ログメル特徴量の計算を含む）、1 ステップの処理時間は NVIDIA RTX A6000 で
+中央値 27.7 ms（95 パーセンタイル 27.9&nbsp;ms、実時間比 0.35）でした。CPU（Intel Core Ultra 9 275HX の性能コア 4 つ）では中央値 448&nbsp;ms
+（95 パーセンタイル 611&nbsp;ms、実時間比 5.6）で、MaAI-v2 と違い、リアルタイムで動かすには GPU が要ります。</p>
+
 <h2>5. しきい値</h2>
-<p>宣言するしきい値は EOT 0.3065、INT 0.2788 です。dev で、+200 ms の balanced accuracy が最大になる値を選びました
+<p>宣言するしきい値は <b>EOT 0.3065</b>、<b>INT 0.2788</b> です。dev で、+200&nbsp;ms の balanced accuracy が最大になる値を選びました
 （dev の balanced accuracy はそれぞれ 0.825 と 0.805）。</p>
+
 <h2>6. dev の結果</h2>
 <p>TurnBench v2 の dev、AUC（公式の採点器）：</p>
 <div class="card"><table>
-<thead>
-<tr>
-<th></th>
-<th>+0 ms</th>
-<th>+200 ms</th>
-<th>+500 ms</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>EOT</td>
-<td>0.891</td>
-<td><strong>0.903</strong></td>
-<td>0.897</td>
-</tr>
-<tr>
-<td>INT</td>
-<td>0.765</td>
-<td><strong>0.891</strong></td>
-<td>0.942</td>
-</tr>
-</tbody>
+<tr><th></th><th>+0&nbsp;ms</th><th>+200&nbsp;ms</th><th>+500&nbsp;ms</th></tr>
+<tr><td>EOT</td><td>0.891</td><td><b>0.903</b></td><td>0.897</td></tr>
+<tr><td>INT</td><td>0.765</td><td><b>0.891</b></td><td>0.942</td></tr>
 </table></div>
+
 <h2>7. データとライセンス</h2>
 <ul>
 <li>事前学習のデータ：<a href="https://huggingface.co/datasets/facebook/seamless-interaction">Seamless Interaction</a>（CC BY-NC 4.0）、
-  Fisher English Training Speech Part 1・2（<a href="https://catalog.ldc.upenn.edu/LDC2004S13">LDC2004S13</a>、
-  <a href="https://catalog.ldc.upenn.edu/LDC2005S13">LDC2005S13</a>）、<a href="https://theagenticdatacompany.com/open-yap-1k">Open Yap 1K</a>
-  （The Agentic Data Company、同社のデータ利用契約のもとで使用）、<a href="https://catalog.ldc.upenn.edu/LDC97S62">Switchboard コーパス</a>、
-  <a href="https://www.arxiv.org/abs/2506.21191">Online Conversation Dataset</a>。このうち Switchboard、Seamless Interaction、
-  Online Conversation Dataset は、公開されている MaAI の英語モデルの学習データです。</li>
+Fisher English Training Speech Part 1・2（<a href="https://catalog.ldc.upenn.edu/LDC2004S13">LDC2004S13</a>、
+<a href="https://catalog.ldc.upenn.edu/LDC2005S13">LDC2005S13</a>）、<a href="https://theagenticdatacompany.com/open-yap-1k">Open Yap 1K</a>
+（The Agentic Data Company、同社のデータ利用契約のもとで使用）、<a href="https://catalog.ldc.upenn.edu/LDC97S62">Switchboard コーパス</a>、
+<a href="https://www.arxiv.org/abs/2506.21191">Online Conversation Dataset</a>。このうち Switchboard、Seamless Interaction、
+Online Conversation Dataset は、公開されている MaAI の英語モデルの学習データです。</li>
 <li>finetune のデータ：<a href="https://huggingface.co/datasets/otoearth/otoSpeech-full-duplex-turn-104h">otoSpeech-full-duplex-turn-104h</a>
-  （oto Speech License v1.0、非商用の研究利用に限る）。このライセンスのため、finetune した重みは公開しません。</li>
+（oto Speech License v1.0、非商用の研究利用に限る）。このライセンスのため、finetune した重みは公開しません。</li>
 <li>評価：TurnBench v2 の dev・test（<a href="https://huggingface.co/datasets/mundo-ai/turn-benchmark-dev">mundo-ai/turn-benchmark-dev</a>、
-  <a href="https://huggingface.co/datasets/mundo-ai/turn-benchmark-test">mundo-ai/turn-benchmark-test</a>）。</li>
+<a href="https://huggingface.co/datasets/mundo-ai/turn-benchmark-test">mundo-ai/turn-benchmark-test</a>）。</li>
 <li>音声 LLM：Mistral AI の <a href="https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602">Voxtral Mini 4B Realtime</a>（Apache 2.0）。</li>
 </ul>
-<h2>参考文献</h2><ol class="refs"><li>Freeman Jiang et al. <span class="t">TurnBench: A Multi-Domain Benchmark for Turn-Taking Dynamics in Spoken Dialogue.</span> arXiv preprint,</li><li><a href="https://arxiv.org/abs/2608.25218">arXiv:2608.25218</a></li><li>Koji Inoue et al. <span class="t">Real-time and Continuous Turn-taking Prediction Using Voice Activity Projection.</span> International
-  Workshop on Spoken Dialogue Systems Technology (IWSDS), 2024. <a href="https://arxiv.org/abs/2401.04868">arXiv:2401.04868</a></li><li>Erik Ekstedt &amp; Gabriel Skantze. <span class="t">Voice Activity Projection: Self-supervised Learning of Turn-taking Events.</span>
-  Interspeech, 2022. <a href="https://arxiv.org/abs/2205.09812">arXiv:2205.09812</a></li><li>Edward J. Hu et al. <span class="t">LoRA: Low-Rank Adaptation of Large Language Models.</span> ICLR, 2022.
-  <a href="https://arxiv.org/abs/2106.09685">arXiv:2106.09685</a></li><li>Voxtral Mini 4B Realtime: <a href="https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602">https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602</a></li><li>MaAI: <a href="https://github.com/MaAI-Kyoto/MaAI">https://github.com/MaAI-Kyoto/MaAI</a></li></ol>
+
+<h2>参考文献</h2>
+<ol class="refs">
+<li>Freeman Jiang et al. <span class="t">TurnBench: A Multi-Domain Benchmark for Turn-Taking Dynamics in Spoken Dialogue.</span> arXiv preprint, 2026.
+<a href="https://arxiv.org/abs/2608.25218">arXiv:2608.25218</a></li>
+<li>Koji Inoue et al. <span class="t">Real-time and Continuous Turn-taking Prediction Using Voice Activity Projection.</span> International
+Workshop on Spoken Dialogue Systems Technology (IWSDS), 2024. <a href="https://arxiv.org/abs/2401.04868">arXiv:2401.04868</a></li>
+<li>Erik Ekstedt &amp; Gabriel Skantze. <span class="t">Voice Activity Projection: Self-supervised Learning of Turn-taking Events.</span>
+Interspeech, 2022. <a href="https://arxiv.org/abs/2205.09812">arXiv:2205.09812</a></li>
+<li>Edward J. Hu et al. <span class="t">LoRA: Low-Rank Adaptation of Large Language Models.</span> ICLR, 2022.
+<a href="https://arxiv.org/abs/2106.09685">arXiv:2106.09685</a></li>
+<li>Voxtral Mini 4B Realtime: <a href="https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602">https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602</a></li>
+<li>MaAI: <a href="https://github.com/MaAI-Kyoto/MaAI">https://github.com/MaAI-Kyoto/MaAI</a></li>
+</ol>
+
 <footer>MaAI-v3 large · TurnBench v2 への提出 · <a href="https://github.com/MaAI-Kyoto/MaAI">MaAI</a></footer>
 </main>
 <script>window.CHART_LABELS={"upd": "回", "updates": "更新の回数", "val": "検証", "train": "学習", "preLoss": "事前学習の検証の損失", "preAuc": "dev の AUC", "ftLoss": "finetune の検証の損失"};</script>
