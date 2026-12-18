@@ -121,7 +121,7 @@ max-width:1040px;margin:10px auto 0}
 
 <h2>1. モデル</h2>
 <p>MaAI の VAP の考え方（<a href="https://arxiv.org/abs/2401.04868">Inoue et al., 2024</a>）はそのままに、音声エンコーダーをストリーミングの
-音声 LLM である <a href="https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602">Voxtral Mini 4B Realtime</a>（Mistral AI）に置き換えたモデルです。12.5 Hz（80&nbsp;ms ごとに 1 回出力）で動きます。
+音声 LLM である <a href="https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602">Voxtral Mini 4B Realtime</a>（Mistral AI）に置き換えたモデルです。12.5&nbsp;Hz（80&nbsp;ms ごとに 1 回出力）で動きます。
 話者ごとのチャネルを別々に音声 LLM に通し、その層を学習した重みで混ぜたものを VAP の Transformer が読みます。</p>
 <ul>
 <li><b>音声 LLM</b>（凍結、44 億パラメータ）：因果的な音声エンコーダーと言語モデルのデコーダーからなり、LoRA で適応させます。
@@ -184,7 +184,7 @@ MaAI-v2 と同じく、どちらも VAP の出力からそのまま読み取り�
 会話の頭でも同じくらいで、切る代わりに切った位置より後ろの音声を雑音や無音に置き換えると（長さは同じ）、それより前の出力は
 すべて完全に一致しました（差 0）。</p>
 <p><b>速さ</b>：リアルタイムで 80&nbsp;ms ずつ両話者を処理すると（ログメル特徴量の計算を含む）、1 ステップの処理時間は NVIDIA RTX PRO 6000 Blackwell で
-中央値 19.3 ms（95 パーセンタイル 20.2&nbsp;ms、実時間比 0.24）でした（10 分の会話で測定）。MaAI-v2 と違い、リアルタイムで動かすには GPU が要ります。</p>
+中央値 19.3&nbsp;ms（95 パーセンタイル 20.2&nbsp;ms、実時間比 0.24）でした（10 分の会話で測定）。MaAI-v2 と違い、リアルタイムで動かすには GPU が要ります。</p>
 
 <h2>5. しきい値</h2>
 <p>宣言するしきい値は <b>EOT 0.3065</b>、<b>INT 0.2788</b> です。dev で、+200&nbsp;ms の balanced accuracy が最大になる値を選びました
