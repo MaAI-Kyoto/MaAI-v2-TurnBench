@@ -163,7 +163,7 @@ max-width:1040px;margin:10px auto 0}
 <li><strong>finetune</strong>：otoSpeech-full-duplex-turn-104h だけ（TurnBench の学習用データ）。MaAI-v2 と同じ分け方（399 会話で学習し、
   21 会話を検証用に取り分け）で、発話区間も MaAI-v2 と同じく SRT のアノテーションから作りました。最終的な重みは、otoSpeech の
   検証損失が最小のものです。</li>
-<li>TurnBench の dev・test の音声やラベルは学習に一切使っていません。1 つの学習の中で重みを選ぶのは検証損失だけです。TurnBench の dev は、いくつかの候補のモデルの比較、出力の読み方（MaAI-v2 と同じ）としきい値を決めるのに使いました。</li>
+<li>TurnBench の dev・test の音声やラベルは学習に一切使っていません。1 つの学習の中で重みを選ぶのは検証損失だけです。TurnBench の dev は、出力の読み方（MaAI-v2 と同じ）としきい値を決めるのに使いました。</li>
 </ul>
 <p>TurnBench の dev の AUC は事前学習の早い段階でほぼ上がりきり、そのあとは横ばいです。一方、検証損失は下がり続けます。</p>
 <div class="charts">

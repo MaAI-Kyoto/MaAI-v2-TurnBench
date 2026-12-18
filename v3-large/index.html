@@ -167,8 +167,8 @@ layers.</p>
   (399 conversations for training, 21 held out for validation) and voice activity from the SRT annotations as for
   MaAI-v2. The final weights are those with the lowest otoSpeech validation loss.</li>
 <li>No TurnBench dev or test audio or labels are used for training. Within a run, the weights are chosen by validation
-  loss only; the TurnBench dev set was used to compare a few candidate models, to choose how the outputs are read
-  (the same readout as MaAI-v2), and to choose the thresholds.</li>
+  loss only; the TurnBench dev set was used to choose how the outputs are read (the same readout as MaAI-v2) and the
+  thresholds.</li>
 </ul>
 <p>The TurnBench dev score is already high early in pre-training and then stays flat, while the validation loss
 keeps decreasing:</p>
