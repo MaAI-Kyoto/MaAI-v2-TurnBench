@@ -101,7 +101,7 @@ max-width:1040px;margin:10px auto 0}
 <div class="stat "><div class="v">0.903</div><div class="k">dev EOT AUC @ +200 ms</div></div>
 <div class="stat "><div class="v">0.891</div><div class="k">dev INT AUC @ +200 ms</div></div>
 <div class="stat gold"><div class="v">107 M</div><div class="k">trainable parameters (4.4 B speech LLM frozen)</div></div>
-<div class="stat gold"><div class="v">27.7 ms</div><div class="k">per 80 ms step on one GPU (RTX A6000)</div></div>
+<div class="stat gold"><div class="v">19.3 ms</div><div class="k">per 80 ms step on one GPU (RTX PRO 6000 Blackwell)</div></div>
 </section>
 <p>This page describes our second TurnBench v2 submission, <b>MaAI-v3 large</b>: a Voice Activity Projection (VAP) model built
 on the streaming speech LLM <a href="https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602">Voxtral Mini 4B Realtime</a>,
@@ -193,9 +193,8 @@ difference comes from the bf16 arithmetic, not from future audio: it is as large
 just before the cut, and when the audio after the cut is instead replaced by noise or by silence (same length), every
 earlier output is exactly unchanged (difference 0).</p>
 <p><b>Speed.</b> Running live, one 80&nbsp;ms step at a time for both speakers (including the log-mel feature extraction), one
-step takes 27.7&nbsp;ms on an NVIDIA RTX A6000 GPU (median; 95th percentile 27.9&nbsp;ms; real-time factor 0.35). On a CPU (four
-performance cores of an Intel Core Ultra 9 275HX) it takes 448&nbsp;ms (95th percentile 611&nbsp;ms; real-time factor 5.6), so
-unlike MaAI-v2 this model needs a GPU to run in real time.</p>
+step takes 19.3&nbsp;ms on an NVIDIA RTX PRO 6000 Blackwell GPU (median; 95th percentile 20.2&nbsp;ms; real-time factor 0.24),
+measured over a 10-minute conversation. Unlike MaAI-v2, this model needs a GPU to run in real time.</p>
 
 <h2>5. Thresholds</h2>
 <p>Declared thresholds (chosen on dev, best balanced accuracy at +200&nbsp;ms): <b>EOT 0.3065</b>, <b>INT 0.2788</b> (dev balanced

@@ -101,7 +101,7 @@ max-width:1040px;margin:10px auto 0}
 <div class="stat "><div class="v">0.903</div><div class="k">dev EOT AUC @ +200 ms</div></div>
 <div class="stat "><div class="v">0.891</div><div class="k">dev INT AUC @ +200 ms</div></div>
 <div class="stat gold"><div class="v">1.07 億</div><div class="k">学習するパラメータ（音声 LLM 44 億は凍結）</div></div>
-<div class="stat gold"><div class="v">27.7 ms</div><div class="k">80 ms ごとの処理時間（GPU・RTX A6000）</div></div>
+<div class="stat gold"><div class="v">19.3 ms</div><div class="k">80 ms ごとの処理時間（GPU・RTX PRO 6000 Blackwell）</div></div>
 </section>
 <p>このページは、TurnBench v2 への 2 つ目の提出モデル <b>MaAI-v3 large</b> の説明です。ストリーミングの音声 LLM
 <a href="https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602">Voxtral Mini 4B Realtime</a> の上に作った
@@ -183,9 +183,8 @@ MaAI-v2 と同じく、どちらも VAP の出力からそのまま読み取り�
 <code>p_bins</code> の最大の差は 1.1e-2 でした。この差は未来の音声によるものではなく、bf16 の計算の丸めによるものです。差は切った位置の直前でも
 会話の頭でも同じくらいで、切る代わりに切った位置より後ろの音声を雑音や無音に置き換えると（長さは同じ）、それより前の出力は
 すべて完全に一致しました（差 0）。</p>
-<p><b>速さ</b>：リアルタイムで 80&nbsp;ms ずつ両話者を処理すると（ログメル特徴量の計算を含む）、1 ステップの処理時間は NVIDIA RTX A6000 で
-中央値 27.7 ms（95 パーセンタイル 27.9&nbsp;ms、実時間比 0.35）でした。CPU（Intel Core Ultra 9 275HX の性能コア 4 つ）では中央値 448&nbsp;ms
-（95 パーセンタイル 611&nbsp;ms、実時間比 5.6）で、MaAI-v2 と違い、リアルタイムで動かすには GPU が要ります。</p>
+<p><b>速さ</b>：リアルタイムで 80&nbsp;ms ずつ両話者を処理すると（ログメル特徴量の計算を含む）、1 ステップの処理時間は NVIDIA RTX PRO 6000 Blackwell で
+中央値 19.3 ms（95 パーセンタイル 20.2&nbsp;ms、実時間比 0.24）でした（10 分の会話で測定）。MaAI-v2 と違い、リアルタイムで動かすには GPU が要ります。</p>
 
 <h2>5. しきい値</h2>
 <p>宣言するしきい値は <b>EOT 0.3065</b>、<b>INT 0.2788</b> です。dev で、+200&nbsp;ms の balanced accuracy が最大になる値を選びました
