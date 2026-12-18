@@ -98,8 +98,8 @@ max-width:1040px;margin:10px auto 0}
 </header>
 <main>
 <section class="stats">
-<div class="stat "><div class="v">0.903</div><div class="k">dev EOT AUC @ +200 ms</div></div>
-<div class="stat "><div class="v">0.891</div><div class="k">dev INT AUC @ +200 ms</div></div>
+<div class="stat "><div class="v">0.917</div><div class="k">test EOT AUC @ +200 ms</div></div>
+<div class="stat "><div class="v">0.907</div><div class="k">test INT AUC @ +200 ms</div></div>
 <div class="stat gold"><div class="v">1.07 億</div><div class="k">学習するパラメータ（音声 LLM 44 億は凍結）</div></div>
 <div class="stat gold"><div class="v">19.3 ms</div><div class="k">80 ms ごとの処理時間（GPU・RTX PRO 6000 Blackwell）</div></div>
 </section>
@@ -110,14 +110,14 @@ max-width:1040px;margin:10px auto 0}
 <a href="https://maai-kyoto.github.io/MaAI-v2-TurnBench/ja.html">MaAI-v2</a> と違って大きなモデルで（凍結した 44 億パラメータの音声 LLM の上で、
 学習するパラメータは 1.07 億）、GPU が要ります。</p>
 <div class="card"><table>
-<tr><th></th><th>dev EOT AUC @ +200&nbsp;ms</th><th>dev INT AUC @ +200&nbsp;ms</th></tr>
-<tr class="ours"><td>MaAI-v3 large（今回の提出）</td><td>0.903</td><td>0.891</td></tr>
-<tr><td>MaAI-v3 large の finetune 前（事前学習だけ）</td><td>0.897</td><td>0.886</td></tr>
-<tr><td>MaAI-v2（1 つ目の提出）</td><td>0.871</td><td>0.852</td></tr>
-<tr><td>VAP ベースライン（TurnBench の論文）</td><td>0.804</td><td>0.760</td></tr>
+<tr><th></th><th>test EOT</th><th>test INT</th><th>dev EOT</th><th>dev INT</th></tr>
+<tr class="ours"><td>MaAI-v3 large（今回の提出）</td><td>0.917</td><td>0.907</td><td>0.903</td><td>0.891</td></tr>
+<tr><td>MaAI-v3 large の finetune 前（事前学習だけ）</td><td>–</td><td>–</td><td>0.897</td><td>0.886</td></tr>
+<tr><td>MaAI-v2（1 つ目の提出）</td><td>0.885</td><td>0.871</td><td>0.871</td><td>0.852</td></tr>
+<tr><td>VAP ベースライン（TurnBench の論文）</td><td>0.822</td><td>0.801</td><td>0.804</td><td>0.760</td></tr>
 </table></div>
-<p class="note">このページの数値は、すべて公開されている TurnBench v2 の dev セットでのものです。test セットの点数は、
-<a href="https://turnbench.sesame.com/">リーダーボード</a>に掲載されたら追記します。</p>
+<p class="note">+200&nbsp;ms での AUC です。test の点数は、TurnBench の運営が非公開の判定点で採点したものです
+（<a href="https://turnbench.sesame.com/">リーダーボード</a>）。それ以外の数値は、すべて公開されている TurnBench v2 の dev セットでのものです。</p>
 
 <h2>1. モデル</h2>
 <p>MaAI の VAP の考え方（<a href="https://arxiv.org/abs/2401.04868">Inoue et al., 2024</a>）はそのままに、音声エンコーダーをストリーミングの
@@ -190,12 +190,19 @@ MaAI-v2 と同じく、どちらも VAP の出力からそのまま読み取り�
 <p>宣言するしきい値は <b>EOT 0.3065</b>、<b>INT 0.2788</b> です。dev で、+200&nbsp;ms の balanced accuracy が最大になる値を選びました
 （dev の balanced accuracy はそれぞれ 0.825 と 0.805）。</p>
 
-<h2>6. dev の結果</h2>
-<p>TurnBench v2 の dev、AUC（公式の採点器）：</p>
+<h2>6. 結果</h2>
+<p>TurnBench v2 の test。TurnBench の運営が、非公開の判定点と宣言したしきい値で採点しました（+200&nbsp;ms で、話者の交代 953 件・継続 1,101 件、
+割り込み 735 件・相づち 11,719 件）。AUC と balanced accuracy：</p>
 <div class="card"><table>
-<tr><th></th><th>+0&nbsp;ms</th><th>+200&nbsp;ms</th><th>+500&nbsp;ms</th></tr>
-<tr><td>EOT</td><td>0.891</td><td><b>0.903</b></td><td>0.897</td></tr>
-<tr><td>INT</td><td>0.765</td><td><b>0.891</b></td><td>0.942</td></tr>
+<tr><th></th><th>+0&nbsp;ms</th><th>+200&nbsp;ms</th><th>+500&nbsp;ms</th><th>bal. acc. @ +200&nbsp;ms</th></tr>
+<tr><td>EOT</td><td>0.908</td><td><b>0.917</b></td><td>0.905</td><td>0.846</td></tr>
+<tr><td>INT</td><td>0.802</td><td><b>0.907</b></td><td>0.940</td><td>0.824</td></tr>
+</table></div>
+<p>TurnBench v2 の dev（公式の採点器）：</p>
+<div class="card"><table>
+<tr><th></th><th>+0&nbsp;ms</th><th>+200&nbsp;ms</th><th>+500&nbsp;ms</th><th>bal. acc. @ +200&nbsp;ms</th></tr>
+<tr><td>EOT</td><td>0.891</td><td><b>0.903</b></td><td>0.897</td><td>0.825</td></tr>
+<tr><td>INT</td><td>0.765</td><td><b>0.891</b></td><td>0.942</td><td>0.805</td></tr>
 </table></div>
 
 <h2>7. データとライセンス</h2>

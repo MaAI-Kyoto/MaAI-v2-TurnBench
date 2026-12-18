@@ -98,8 +98,8 @@ max-width:1040px;margin:10px auto 0}
 </header>
 <main>
 <section class="stats">
-<div class="stat "><div class="v">0.903</div><div class="k">dev EOT AUC @ +200 ms</div></div>
-<div class="stat "><div class="v">0.891</div><div class="k">dev INT AUC @ +200 ms</div></div>
+<div class="stat "><div class="v">0.917</div><div class="k">test EOT AUC @ +200 ms</div></div>
+<div class="stat "><div class="v">0.907</div><div class="k">test INT AUC @ +200 ms</div></div>
 <div class="stat gold"><div class="v">107 M</div><div class="k">trainable parameters (4.4 B speech LLM frozen)</div></div>
 <div class="stat gold"><div class="v">19.3 ms</div><div class="k">per 80 ms step on one GPU (RTX PRO 6000 Blackwell)</div></div>
 </section>
@@ -110,14 +110,14 @@ pre-trained on 6,400 hours of English dialogue and fine-tuned on the TurnBench t
 <a href="https://maai-kyoto.github.io/MaAI-v2-TurnBench/">MaAI-v2</a> it is large (107&nbsp;M trainable parameters on top of a frozen
 4.4&nbsp;B-parameter speech LLM) and needs a GPU.</p>
 <div class="card"><table>
-<tr><th></th><th>dev EOT AUC @ +200&nbsp;ms</th><th>dev INT AUC @ +200&nbsp;ms</th></tr>
-<tr class="ours"><td>MaAI-v3 large (this submission)</td><td>0.903</td><td>0.891</td></tr>
-<tr><td>MaAI-v3 large before fine-tuning (pre-training only)</td><td>0.897</td><td>0.886</td></tr>
-<tr><td>MaAI-v2 (our first entry)</td><td>0.871</td><td>0.852</td></tr>
-<tr><td>VAP baseline (TurnBench paper)</td><td>0.804</td><td>0.760</td></tr>
+<tr><th></th><th>test EOT</th><th>test INT</th><th>dev EOT</th><th>dev INT</th></tr>
+<tr class="ours"><td>MaAI-v3 large (this submission)</td><td>0.917</td><td>0.907</td><td>0.903</td><td>0.891</td></tr>
+<tr><td>MaAI-v3 large before fine-tuning (pre-training only)</td><td>–</td><td>–</td><td>0.897</td><td>0.886</td></tr>
+<tr><td>MaAI-v2 (our first entry)</td><td>0.885</td><td>0.871</td><td>0.871</td><td>0.852</td></tr>
+<tr><td>VAP baseline (TurnBench paper)</td><td>0.822</td><td>0.801</td><td>0.804</td><td>0.760</td></tr>
 </table></div>
-<p class="note">All numbers on this page are on the public TurnBench v2 dev set. Test-set scores will be added once they appear on the
-<a href="https://turnbench.sesame.com/">leaderboard</a>.</p>
+<p class="note">AUC at +200&nbsp;ms. Test scores were computed by the TurnBench team at the hidden test decision points (see the
+<a href="https://turnbench.sesame.com/">leaderboard</a>); all other numbers on this page are on the public TurnBench v2 dev set.</p>
 
 <h2>1. Model</h2>
 <p>The model keeps the VAP formulation of MaAI (<a href="https://arxiv.org/abs/2401.04868">Inoue et al., 2024</a>) but replaces the
@@ -200,12 +200,19 @@ measured over a 10-minute conversation. Unlike MaAI-v2, this model needs a GPU t
 <p>Declared thresholds (chosen on dev, best balanced accuracy at +200&nbsp;ms): <b>EOT 0.3065</b>, <b>INT 0.2788</b> (dev balanced
 accuracy 0.825 and 0.805).</p>
 
-<h2>6. Dev results</h2>
-<p>TurnBench v2 dev, AUC (official scorer):</p>
+<h2>6. Results</h2>
+<p>TurnBench v2 test, scored by the TurnBench team at the hidden decision points with the declared thresholds
+(953 shifts / 1,101 holds; 735 interruptions / 11,719 backchannels at +200&nbsp;ms). AUC and balanced accuracy:</p>
 <div class="card"><table>
-<tr><th></th><th>+0&nbsp;ms</th><th>+200&nbsp;ms</th><th>+500&nbsp;ms</th></tr>
-<tr><td>EOT</td><td>0.891</td><td><b>0.903</b></td><td>0.897</td></tr>
-<tr><td>INT</td><td>0.765</td><td><b>0.891</b></td><td>0.942</td></tr>
+<tr><th></th><th>+0&nbsp;ms</th><th>+200&nbsp;ms</th><th>+500&nbsp;ms</th><th>bal. acc. @ +200&nbsp;ms</th></tr>
+<tr><td>EOT</td><td>0.908</td><td><b>0.917</b></td><td>0.905</td><td>0.846</td></tr>
+<tr><td>INT</td><td>0.802</td><td><b>0.907</b></td><td>0.940</td><td>0.824</td></tr>
+</table></div>
+<p>TurnBench v2 dev (official scorer):</p>
+<div class="card"><table>
+<tr><th></th><th>+0&nbsp;ms</th><th>+200&nbsp;ms</th><th>+500&nbsp;ms</th><th>bal. acc. @ +200&nbsp;ms</th></tr>
+<tr><td>EOT</td><td>0.891</td><td><b>0.903</b></td><td>0.897</td><td>0.825</td></tr>
+<tr><td>INT</td><td>0.765</td><td><b>0.891</b></td><td>0.942</td><td>0.805</td></tr>
 </table></div>
 
 <h2>7. Data and licences</h2>
