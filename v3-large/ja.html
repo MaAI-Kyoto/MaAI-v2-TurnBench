@@ -110,13 +110,13 @@ max-width:1040px;margin:10px auto 0}
 <a href="https://maai-kyoto.github.io/MaAI-v2-TurnBench/ja.html">MaAI-v2</a> と同じですが、モデルはずっと大きく（凍結した 44 億パラメータの音声 LLM に加えて、
 学習するパラメータが 1.07 億）、動かすには GPU が要ります。</p>
 <div class="card"><table>
-<tr><th></th><th>test の EOT</th><th>test の INT</th><th>dev の EOT</th><th>dev の INT</th></tr>
+<tr><th></th><th>test EOT</th><th>test INT</th><th>dev EOT</th><th>dev INT</th></tr>
 <tr class="ours"><td>MaAI-v3 large（今回の提出）</td><td>0.917</td><td>0.907</td><td>0.903</td><td>0.891</td></tr>
 <tr><td>MaAI-v3 large の finetune 前（事前学習だけ）</td><td>–</td><td>–</td><td>0.897</td><td>0.886</td></tr>
 <tr><td>MaAI-v2（1 つ目の提出）</td><td>0.885</td><td>0.871</td><td>0.871</td><td>0.852</td></tr>
 <tr><td>VAP ベースライン（TurnBench の論文）</td><td>0.822</td><td>0.801</td><td>0.804</td><td>0.760</td></tr>
 </table></div>
-<p class="note">+200&nbsp;ms での AUC です。test の点数は TurnBench の運営が非公開の判定時点で採点したもので、
+<p class="note">+200&nbsp;ms での AUC です。test の点数は TurnBench の運営が非公開の判定点で採点したもので、
 <a href="https://turnbench.sesame.com/">リーダーボード</a>に載っています。ほかの数値は、すべて公開されている TurnBench v2 の dev セットでの値です。</p>
 
 <h2>1. モデル</h2>
@@ -191,16 +191,16 @@ MaAI-v2 と同じく、どちらも VAP の出力からそのまま読み取り�
 （dev の balanced accuracy はそれぞれ 0.825 と 0.805）。</p>
 
 <h2>6. 結果</h2>
-<p>TurnBench v2 の test での AUC と balanced accuracy です。TurnBench の運営が、非公開の判定時点で、宣言したしきい値を使って採点しました。
+<p>TurnBench v2 の test での AUC と balanced accuracy です。TurnBench の運営が、非公開の判定点で、宣言したしきい値を使って採点しました。
 +200&nbsp;ms での件数は、話者の交代 953 件・継続 1,101 件、割り込み 735 件・相づち 11,719 件です。</p>
 <div class="card"><table>
-<tr><th></th><th>+0&nbsp;ms</th><th>+200&nbsp;ms</th><th>+500&nbsp;ms</th><th>balanced accuracy（+200&nbsp;ms）</th></tr>
+<tr><th></th><th>+0&nbsp;ms</th><th>+200&nbsp;ms</th><th>+500&nbsp;ms</th><th>bal. acc. @ +200&nbsp;ms</th></tr>
 <tr><td>EOT</td><td>0.908</td><td><b>0.917</b></td><td>0.905</td><td>0.846</td></tr>
 <tr><td>INT</td><td>0.802</td><td><b>0.907</b></td><td>0.940</td><td>0.824</td></tr>
 </table></div>
 <p>TurnBench v2 の dev での値です（公式の採点器で計算）。</p>
 <div class="card"><table>
-<tr><th></th><th>+0&nbsp;ms</th><th>+200&nbsp;ms</th><th>+500&nbsp;ms</th><th>balanced accuracy（+200&nbsp;ms）</th></tr>
+<tr><th></th><th>+0&nbsp;ms</th><th>+200&nbsp;ms</th><th>+500&nbsp;ms</th><th>bal. acc. @ +200&nbsp;ms</th></tr>
 <tr><td>EOT</td><td>0.891</td><td><b>0.903</b></td><td>0.897</td><td>0.825</td></tr>
 <tr><td>INT</td><td>0.765</td><td><b>0.891</b></td><td>0.942</td><td>0.805</td></tr>
 </table></div>
