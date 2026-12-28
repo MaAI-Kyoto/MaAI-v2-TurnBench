@@ -80,7 +80,7 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding-top:16px;color:v
 @media (prefers-color-scheme: dark){.todo{background:#5c4a00;color:#ffe8a3}}
 .draft{background:var(--hl);border:1px solid var(--line);border-radius:8px;padding:6px 14px;font-size:.85rem;color:var(--mut);
 max-width:1040px;margin:10px auto 0}
-</style>
+.chg{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:6px 16px 4px;margin:12px 0 16px}.chg>b{color:var(--gold)}.chg ul{margin:6px 0 4px;padding-left:1.2em}.chg li{margin:3px 0}</style>
 </head>
 <body>
 <header class="hero">
@@ -120,21 +120,11 @@ TurnBench の学習用データ（otoSpeech-full-duplex-turn-104h）で finetune
 <p class="note">+200&nbsp;ms での AUC です。test の点数は TurnBench の運営が非公開の判定点で採点し、
 <a href="https://turnbench.sesame.com/">リーダーボード</a>に載せるものです。ほかの数値は、すべて公開されている TurnBench v2 の dev セットでの値です。</p>
 
-<h2>MaAI-v3 large からの変更点</h2>
-<ul>
-<li><b>モデル</b>：44 億パラメータの音声 LLM ＋ LoRA の代わりに、凍結した 2 つのストリーミング音声エンコーダー（Mimi と
-Nemotron Speech Streaming 0.6B）と、学習するパラメータ 4,800 万の VAP の Transformer。CPU でリアルタイムに動く。</li>
-<li><b>蒸留</b>：新しく足した。教師の 256 状態の分布を学ぶ（KL ダイバージェンス、温度 2）。教師は、事前学習では MaAI v3 の英語の
-large モデル、finetune では 2 つ目の提出の MaAI-v3 large。</li>
-<li><b>ソフトラベル</b>：VAP の損失を、256 状態のうち正解の 1 つへの交差エントロピー（MaAI-v3 large）から、ソフトラベル（各区間のうち
-各話者が話している割合）への KL ダイバージェンスに変えた。継続・交代、重なり、交代の予測のイベントのフレームは重く数える。</li>
-<li><b>イベントの損失</b>：新しく足した。上のイベントで、どちらの話者だけが話すと予測しているかの二値交差エントロピー。</li>
-<li><b>EOT の読み方</b>：相手の <code>p_future</code>（2 人が重なって話す場合も含む）から、0.72–2.4 秒先に<i>相手だけ</i>が話している
-確率（excl）に変えた。dev の +200&nbsp;ms で 0.893 から 0.896 になる。INT の読み方は同じ。</li>
-<li>しきい値は、これまでと同じく dev で、このモデルの出力に合わせて選び直した。</li>
-</ul>
-
 <h2>1. モデル</h2>
+<div class="chg"><ul>
+<li>44 億パラメータの音声 LLM ＋ LoRA の代わりに、凍結した 2 つのストリーミング音声エンコーダー（Mimi と Nemotron Speech Streaming 0.6B）。</li>
+<li>学習するパラメータは 1.07 億から 4,800 万に。GPU ではなく CPU でリアルタイムに動く。</li>
+</ul></div>
 <p>MaAI の VAP の考え方（<a href="https://arxiv.org/abs/2401.04868">Inoue et al., 2024</a>）はそのままに、音声エンコーダーを 2 つの凍結したストリーミング
 音声エンコーダーにしたモデルです。どちらも 12.5&nbsp;Hz（80&nbsp;ms ごとに 1 回出力）で動きます。話者ごとのチャネルを別々にエンコーダーに通し、
 全層の出力を学習した重みで混ぜたものを VAP の Transformer が読みます。</p>
@@ -151,6 +141,11 @@ SEANet の出力と Transformer 8 層の、計 9 層を使用）と、<a href="h
 <div class="arch"><svg viewBox="0 0 1460 240" role="img" aria-label="architecture"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs><rect class="bx io" x="150" y="4" width="462" height="232" rx="12"/><text class="s" x="381" y="20" text-anchor="middle">凍結したエンコーダー（12.5 Hz、2 人の話者で同じ重み）</text><rect class="bx io" x="2" y="40" width="144" height="50" rx="9"/><text x="74.0" y="61.0" text-anchor="middle">話者 1 の音声</text><text class="s" x="74.0" y="78.0" text-anchor="middle">16 kHz・因果的・+5 ms</text><rect class="bx frz" x="170" y="28" width="280" height="32" rx="9"/><text x="310.0" y="49.0" text-anchor="middle">Mimi（全 9 層）</text><rect class="bx frz" x="170" y="70" width="280" height="32" rx="9"/><text x="310.0" y="91.0" text-anchor="middle">Nemotron 0.6B（全 25 層）</text><path class="ar" d="M146,65 C157,65 157,44 168,44"/><path class="ar" d="M146,65 C157,65 157,86 168,86"/><rect class="bx " x="490" y="40" width="110" height="50" rx="9"/><text x="545.0" y="61.0" text-anchor="middle">層の混合</text><text class="s" x="545.0" y="78.0" text-anchor="middle">学習した重み</text><path class="ar" d="M450,44 C470,44 470,59 488,59"/><path class="ar" d="M450,86 C470,86 470,71 488,71"/><path class="ar" d="M600,65 L630,65"/><rect class="bx " x="632" y="40" width="140" height="50" rx="9"/><text x="702.0" y="61.0" text-anchor="middle">チャネル内</text><text class="s" x="702.0" y="78.0" text-anchor="middle">自己注意</text><rect class="bx io" x="2" y="160" width="144" height="50" rx="9"/><text x="74.0" y="181.0" text-anchor="middle">話者 2 の音声</text><text class="s" x="74.0" y="198.0" text-anchor="middle">16 kHz・因果的・+5 ms</text><rect class="bx frz" x="170" y="148" width="280" height="32" rx="9"/><text x="310.0" y="169.0" text-anchor="middle">Mimi（全 9 層）</text><rect class="bx frz" x="170" y="190" width="280" height="32" rx="9"/><text x="310.0" y="211.0" text-anchor="middle">Nemotron 0.6B（全 25 層）</text><path class="ar" d="M146,185 C157,185 157,164 168,164"/><path class="ar" d="M146,185 C157,185 157,206 168,206"/><rect class="bx " x="490" y="160" width="110" height="50" rx="9"/><text x="545.0" y="181.0" text-anchor="middle">層の混合</text><text class="s" x="545.0" y="198.0" text-anchor="middle">学習した重み</text><path class="ar" d="M450,164 C470,164 470,179 488,179"/><path class="ar" d="M450,206 C470,206 470,191 488,191"/><path class="ar" d="M600,185 L630,185"/><rect class="bx " x="632" y="160" width="140" height="50" rx="9"/><text x="702.0" y="181.0" text-anchor="middle">チャネル内</text><text class="s" x="702.0" y="198.0" text-anchor="middle">自己注意</text><path class="ar" d="M772,65 C784.0,65 784.0,110 796,110"/><path class="ar" d="M772,185 C784.0,185 784.0,140 796,140"/><rect class="bx " x="798" y="100" width="190" height="50" rx="9"/><text x="893.0" y="121.0" text-anchor="middle">チャネル間</text><text class="s" x="893.0" y="138.0" text-anchor="middle">Transformer</text><path class="ar" d="M988,115 C999.0,115 999.0,65 1010,65"/><path class="ar" d="M988,135 C999.0,135 999.0,185 1010,185"/><rect class="bx " x="1012" y="40" width="190" height="50" rx="9"/><text x="1107.0" y="61.0" text-anchor="middle">VAP ヘッド</text><text class="s" x="1107.0" y="78.0" text-anchor="middle">256 状態 × 4 区間（2.4 秒）</text><rect class="bx " x="1012" y="160" width="190" height="50" rx="9"/><text x="1107.0" y="181.0" text-anchor="middle">VAD ヘッド</text><text class="s" x="1107.0" y="198.0" text-anchor="middle">話者ごと</text><path class="ar" d="M1202,65 L1214,65"/><rect class="bx out" x="1216" y="12" width="236" height="46" rx="9"/><text x="1334.0" y="31.0" text-anchor="middle">EOT(s)</text><text class="s" x="1334.0" y="48.0" text-anchor="middle">相手だけが話す確率（0.72–2.4 秒先）</text><rect class="bx out" x="1216" y="66" width="236" height="46" rx="9"/><text x="1334.0" y="85.0" text-anchor="middle">INT(s)</text><text class="s" x="1334.0" y="102.0" text-anchor="middle">本人が話す確率（0.72–2.4 秒先）</text><rect class="bx frz" x="798" y="214" width="22" height="14" rx="4"/><text class="lg" x="826" y="225">凍結</text><rect class="bx" x="880" y="214" width="22" height="14" rx="4"/><text class="lg" x="908" y="225">学習する部分（4,800 万）</text><rect class="bx out" x="1090" y="214" width="22" height="14" rx="4"/><text class="lg" x="1118" y="225">TurnBench の出力</text></svg></div>
 
 <h2>2. 学習</h2>
+<div class="chg"><ul>
+<li><b>蒸留</b>（新しく足した）：教師の 256 状態の分布への KL ダイバージェンス（温度 2）。教師は、事前学習では MaAI v3 の英語の large モデル、finetune では 2 つ目の提出の MaAI-v3 large。</li>
+<li><b>ソフトラベル</b>：VAP の損失を、256 状態のうち正解の 1 つへの交差エントロピーから、ソフトラベル（各区間のうち各話者が話している割合）への KL ダイバージェンスに変えた。継続・交代、重なり、交代の予測のイベントのフレームは重く数える。</li>
+<li><b>イベントの損失</b>（新しく足した）：上のイベントで、どちらの話者だけが話すと予測しているかの二値交差エントロピー。</li>
+</ul></div>
 <ul>
 <li><b>蒸留による事前学習</b>：英語の 2 チャネルの対話 約 6,400 時間（Seamless Interaction、Fisher English、Open Yap 1K、Switchboard コーパス、
 Online Conversation Dataset）で学習しました。MaAI-v3 large と同じデータです。教師は MaAI v3 の英語の large モデルです
@@ -172,6 +167,10 @@ dev の AUC は EOT 0.894、INT 0.873 です。</li>
 finetune は 8,162 本）。点にマウスを乗せると値が表示されます。</p>
 
 <h2>3. VAP の出力から TurnBench の確率へ</h2>
+<div class="chg"><ul>
+<li><b>EOT</b>：相手の <code>p_future</code>（2 人が重なって話す場合も含む）から、0.72–2.4 秒先に<i>相手だけ</i>が話している確率（excl）に変えた（dev の +200&nbsp;ms で 0.893 → 0.896）。</li>
+<li>INT の読み方は同じ。</li>
+</ul></div>
 <p>TurnBench は、各話者 <i>s</i> について「<i>s</i> のターンが終わる確率」（EOT）と「<i>s</i> が発話権を取る確率」（INT）を求めます。
 どちらも VAP の出力からそのまま読み取ります（識別器の追加や確率の校正はしていません）。</p>
 <ul>
