@@ -185,13 +185,9 @@ mass of the 256 states in which <i>x</i> is active and the other speaker is sile
 <li><b>INT for speaker <i>s</i></b> = the mean of <i>s</i>'s own projected activity in the two far bins (0.72–2.4&nbsp;s), i.e. the
 marginal over the 256 states of <i>s</i> being active (MaAI's <code>p_bins</code>), as for MaAI-v2 and MaAI-v3 large.</li>
 </ul>
-<ul>
-<li>Higher values mean "more likely a shift" (EOT) and "more likely an interruption" (INT).</li>
-<li>For EOT, our earlier entries used <code>p_future</code> of the other speaker, which counts overlapping speech as well. With this
-model it gives 0.893 on dev, and the "other speaker only" reading above gives 0.896.</li>
-<li>Using the near future (<code>p_now</code>, 0–0.72&nbsp;s) instead, as the TurnBench VAP baseline does, gives 0.867 (EOT) / 0.804 (INT)
-with the same model.</li>
-</ul>
+<p>Higher values mean "more likely a shift" (EOT) and "more likely an interruption" (INT). For EOT, our earlier entries used <code>p_future</code>
+of the other speaker (which counts overlapping speech as well); with this model it gives 0.893 on dev, and the "other speaker only" reading above gives 0.896.
+Using the near future (<code>p_now</code>, 0–0.72&nbsp;s) instead, as the TurnBench VAP baseline does, gives 0.867 (EOT) / 0.804 (INT) with the same model.</p>
 <p><b>Frame alignment.</b> The model predicts every 80&nbsp;ms; the prediction made with audio up to time <i>t</i> is written to the
 frame ending at <i>t</i> (frame <i>i</i> = [<i>i</i>/12.5, (<i>i</i>+1)/12.5)). Frames past the last prediction repeat it.</p>
 
