@@ -80,7 +80,7 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding-top:16px;color:v
 @media (prefers-color-scheme: dark){.todo{background:#5c4a00;color:#ffe8a3}}
 .draft{background:var(--hl);border:1px solid var(--line);border-radius:8px;padding:6px 14px;font-size:.85rem;color:var(--mut);
 max-width:1040px;margin:10px auto 0}
-.chg{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:6px 16px 4px;margin:12px 0 16px}.chg>b{color:var(--gold)}.chg ul{margin:6px 0 4px;padding-left:1.2em}.chg li{margin:3px 0}</style>
+</style>
 </head>
 <body>
 <header class="hero">
@@ -122,10 +122,6 @@ Unlike <a href="https://maai-kyoto.github.io/MaAI-v2-TurnBench/v3-large/">MaAI-v
 <a href="https://turnbench.sesame.com/">leaderboard</a>); all other numbers on this page are on the public TurnBench v2 dev set.</p>
 
 <h2>1. Model</h2>
-<div class="chg"><ul>
-<li>Two frozen streaming speech encoders (Mimi and Nemotron Speech Streaming 0.6B) instead of a 4.4&nbsp;B-parameter speech LLM with LoRA.</li>
-<li>48&nbsp;M trained parameters instead of 107&nbsp;M; it runs in real time on a CPU instead of a GPU.</li>
-</ul></div>
 <p>The model keeps the VAP formulation of MaAI (<a href="https://arxiv.org/abs/2401.04868">Inoue et al., 2024</a>). Each speaker channel is run
 through two frozen streaming speech encoders at 12.5&nbsp;Hz (one output every 80&nbsp;ms), and a VAP transformer reads a learned mix of
 all their layers.</p>
@@ -142,24 +138,33 @@ bins: 0–0.24, 0.24–0.72, 0.72–1.44 and 1.44–2.4&nbsp;s) and a per-speake
 <div class="arch"><svg viewBox="0 0 1460 240" role="img" aria-label="architecture"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs><rect class="bx io" x="150" y="4" width="462" height="232" rx="12"/><text class="s" x="381" y="20" text-anchor="middle">Frozen speech encoders (12.5 Hz, same weights for both speakers)</text><rect class="bx io" x="2" y="40" width="144" height="50" rx="9"/><text x="74.0" y="61.0" text-anchor="middle">Speaker 1 audio</text><text class="s" x="74.0" y="78.0" text-anchor="middle">16 kHz, causal, +5 ms</text><rect class="bx frz" x="170" y="28" width="280" height="32" rx="9"/><text x="310.0" y="49.0" text-anchor="middle">Mimi (all 9 layers)</text><rect class="bx frz" x="170" y="70" width="280" height="32" rx="9"/><text x="310.0" y="91.0" text-anchor="middle">Nemotron 0.6B (all 25 layers)</text><path class="ar" d="M146,65 C157,65 157,44 168,44"/><path class="ar" d="M146,65 C157,65 157,86 168,86"/><rect class="bx " x="490" y="40" width="110" height="50" rx="9"/><text x="545.0" y="61.0" text-anchor="middle">Layer mix</text><text class="s" x="545.0" y="78.0" text-anchor="middle">learned weights</text><path class="ar" d="M450,44 C470,44 470,59 488,59"/><path class="ar" d="M450,86 C470,86 470,71 488,71"/><path class="ar" d="M600,65 L630,65"/><rect class="bx " x="632" y="40" width="140" height="50" rx="9"/><text x="702.0" y="61.0" text-anchor="middle">Channel</text><text class="s" x="702.0" y="78.0" text-anchor="middle">self-attention</text><rect class="bx io" x="2" y="160" width="144" height="50" rx="9"/><text x="74.0" y="181.0" text-anchor="middle">Speaker 2 audio</text><text class="s" x="74.0" y="198.0" text-anchor="middle">16 kHz, causal, +5 ms</text><rect class="bx frz" x="170" y="148" width="280" height="32" rx="9"/><text x="310.0" y="169.0" text-anchor="middle">Mimi (all 9 layers)</text><rect class="bx frz" x="170" y="190" width="280" height="32" rx="9"/><text x="310.0" y="211.0" text-anchor="middle">Nemotron 0.6B (all 25 layers)</text><path class="ar" d="M146,185 C157,185 157,164 168,164"/><path class="ar" d="M146,185 C157,185 157,206 168,206"/><rect class="bx " x="490" y="160" width="110" height="50" rx="9"/><text x="545.0" y="181.0" text-anchor="middle">Layer mix</text><text class="s" x="545.0" y="198.0" text-anchor="middle">learned weights</text><path class="ar" d="M450,164 C470,164 470,179 488,179"/><path class="ar" d="M450,206 C470,206 470,191 488,191"/><path class="ar" d="M600,185 L630,185"/><rect class="bx " x="632" y="160" width="140" height="50" rx="9"/><text x="702.0" y="181.0" text-anchor="middle">Channel</text><text class="s" x="702.0" y="198.0" text-anchor="middle">self-attention</text><path class="ar" d="M772,65 C784.0,65 784.0,110 796,110"/><path class="ar" d="M772,185 C784.0,185 784.0,140 796,140"/><rect class="bx " x="798" y="100" width="190" height="50" rx="9"/><text x="893.0" y="121.0" text-anchor="middle">Cross-channel</text><text class="s" x="893.0" y="138.0" text-anchor="middle">Transformer</text><path class="ar" d="M988,115 C999.0,115 999.0,65 1010,65"/><path class="ar" d="M988,135 C999.0,135 999.0,185 1010,185"/><rect class="bx " x="1012" y="40" width="190" height="50" rx="9"/><text x="1107.0" y="61.0" text-anchor="middle">VAP head</text><text class="s" x="1107.0" y="78.0" text-anchor="middle">256 states × 4 bins (2.4 s)</text><rect class="bx " x="1012" y="160" width="190" height="50" rx="9"/><text x="1107.0" y="181.0" text-anchor="middle">VAD head</text><text class="s" x="1107.0" y="198.0" text-anchor="middle">per speaker</text><path class="ar" d="M1202,65 L1214,65"/><rect class="bx out" x="1216" y="12" width="236" height="46" rx="9"/><text x="1334.0" y="31.0" text-anchor="middle">EOT(s)</text><text class="s" x="1334.0" y="48.0" text-anchor="middle">other-only activity, 0.72–2.4 s ahead</text><rect class="bx out" x="1216" y="66" width="236" height="46" rx="9"/><text x="1334.0" y="85.0" text-anchor="middle">INT(s)</text><text class="s" x="1334.0" y="102.0" text-anchor="middle">own activity, 0.72–2.4 s ahead</text><rect class="bx frz" x="798" y="214" width="22" height="14" rx="4"/><text class="lg" x="826" y="225">frozen</text><rect class="bx" x="880" y="214" width="22" height="14" rx="4"/><text class="lg" x="908" y="225">trained (48 M)</text><rect class="bx out" x="1090" y="214" width="22" height="14" rx="4"/><text class="lg" x="1118" y="225">TurnBench outputs</text></svg></div>
 
 <h2>2. Training</h2>
-<div class="chg"><ul>
-<li><b>Distillation</b> (new): a KL divergence to a teacher's 256-state distribution, temperature 2. The teacher is the English large model of MaAI v3 in pre-training and our MaAI-v3 large submission in fine-tuning.</li>
-<li><b>Soft labels</b>: the VAP loss is a KL divergence to the fraction of each bin in which each speaker is active, instead of the cross-entropy of the one 256-state class. Frames at hold/shift, overlap and shift-prediction events count more.</li>
-<li><b>Event loss</b> (new): at those events, a binary cross-entropy of which speaker the model expects to be speaking alone.</li>
-</ul></div>
 <ul>
-<li><b>Pre-training by distillation</b>: about 6,400 hours of English two-channel dialogue (Seamless Interaction, Fisher English, Open Yap 1K,
-the Switchboard corpus and the Online Conversation Dataset), the same data as for MaAI-v3 large. The teacher is the English
-large model of MaAI v3 (a VAP model on Voxtral Mini 4B Realtime, pre-trained on these data; not fine-tuned on otoSpeech).
-The loss is the sum of a KL divergence to the teacher's 256-state distribution (temperature 2), the VAP loss on soft labels (the
-fraction of each bin in which each speaker is active), a VAD loss and an event loss (binary cross-entropy of the speaker choice at hold/shift, overlap and shift-prediction events).
-The weights with the lowest VAP loss on held-out conversations from the same sources are used. These are the weights
-of the public MaAI v3 English medium+ model; they reach 0.894 (EOT) / 0.873 (INT) on dev.</li>
-<li><b>Fine-tuning</b>: otoSpeech-full-duplex-turn-104h only (the TurnBench training set), with the same split as for our other entries
-(399 conversations for training, 21 held out for validation) and voice activity from the SRT annotations. The same losses, with the
-teacher replaced by our MaAI-v3 large submission (the large model above after its own fine-tuning on these data; temperature 2,
-weight 1); learning rate 2e-5. Training stopped after eight epochs without a lower validation loss, and the final weights are
-those with the lowest otoSpeech validation loss.</li>
+<li><b>Pre-training by distillation</b>
+<ul>
+<li>Data: about 6,400 hours of English two-channel dialogue (Seamless Interaction, Fisher English, Open Yap 1K, the Switchboard
+corpus and the Online Conversation Dataset), the same as for MaAI-v3 large.</li>
+<li>Teacher: the English large model of MaAI v3 (a VAP model on Voxtral Mini 4B Realtime, pre-trained on these data; not fine-tuned
+on otoSpeech).</li>
+<li>Loss, the sum of four terms:
+<ul>
+<li><b>Distillation</b>: KL divergence to the teacher's 256-state distribution (temperature 2).</li>
+<li><b>VAP loss on soft labels</b>: KL divergence to the fraction of each bin in which each speaker is active (MaAI-v3 large used the
+cross-entropy of the one 256-state class). Frames at hold/shift, overlap and shift-prediction events count more.</li>
+<li><b>VAD loss</b>.</li>
+<li><b>Event loss</b>: at those events, binary cross-entropy of which speaker is speaking alone.</li>
+</ul></li>
+<li>Weights: those with the lowest VAP loss on held-out conversations from the same sources. These are the public MaAI v3 English
+medium+ model, which reaches 0.894 (EOT) / 0.873 (INT) on dev.</li>
+</ul></li>
+<li><b>Fine-tuning</b>
+<ul>
+<li>Data: otoSpeech-full-duplex-turn-104h only (the TurnBench training set), split as for our other entries (399 conversations for
+training, 21 held out for validation), with voice activity from the SRT annotations.</li>
+<li>Loss: the same four terms; the teacher is our MaAI-v3 large submission (the large model above after its own fine-tuning on these
+data; temperature 2, weight 1).</li>
+<li>Learning rate 2e-5. Training stopped after eight epochs without a lower validation loss; the final weights are those with the
+lowest otoSpeech validation loss.</li>
+</ul></li>
 <li>No TurnBench dev or test audio or labels are used for training. Within a run, the weights are chosen by validation
 loss only; the TurnBench dev set was used to choose how the outputs are read and the thresholds.</li>
 </ul>
@@ -171,10 +176,6 @@ loss only; the TurnBench dev set was used to choose how the outputs are read and
 8,162 for fine-tuning). Hover over a point to see its value.</p>
 
 <h2>3. From VAP outputs to TurnBench probabilities</h2>
-<div class="chg"><ul>
-<li><b>EOT</b>: the probability that <i>only</i> the other speaker is speaking 0.72&ndash;2.4&nbsp;s ahead (exclusive activity), instead of the other speaker's <code>p_future</code>, which also counts overlapping speech (0.896 instead of 0.893 on dev at +200&nbsp;ms).</li>
-<li>INT is read as before.</li>
-</ul></div>
 <p>TurnBench asks, for each speaker <i>s</i>, for the probability that <i>s</i>'s turn is ending (EOT) and the probability that <i>s</i>
 is taking the floor (INT). We read both directly from the VAP output (no extra classifier, no calibration):</p>
 <ul>
@@ -184,9 +185,13 @@ mass of the 256 states in which <i>x</i> is active and the other speaker is sile
 <li><b>INT for speaker <i>s</i></b> = the mean of <i>s</i>'s own projected activity in the two far bins (0.72–2.4&nbsp;s), i.e. the
 marginal over the 256 states of <i>s</i> being active (MaAI's <code>p_bins</code>), as for MaAI-v2 and MaAI-v3 large.</li>
 </ul>
-<p>Higher values mean "more likely a shift" (EOT) and "more likely an interruption" (INT). For EOT, our earlier entries used <code>p_future</code>
-of the other speaker (which counts overlapping speech as well); with this model it gives 0.893 on dev, and the "other speaker only" reading above gives 0.896.
-Using the near future (<code>p_now</code>, 0–0.72&nbsp;s) instead, as the TurnBench VAP baseline does, gives 0.867 (EOT) / 0.804 (INT) with the same model.</p>
+<ul>
+<li>Higher values mean "more likely a shift" (EOT) and "more likely an interruption" (INT).</li>
+<li>For EOT, our earlier entries used <code>p_future</code> of the other speaker, which counts overlapping speech as well. With this
+model it gives 0.893 on dev, and the "other speaker only" reading above gives 0.896.</li>
+<li>Using the near future (<code>p_now</code>, 0–0.72&nbsp;s) instead, as the TurnBench VAP baseline does, gives 0.867 (EOT) / 0.804 (INT)
+with the same model.</li>
+</ul>
 <p><b>Frame alignment.</b> The model predicts every 80&nbsp;ms; the prediction made with audio up to time <i>t</i> is written to the
 frame ending at <i>t</i> (frame <i>i</i> = [<i>i</i>/12.5, (<i>i</i>+1)/12.5)). Frames past the last prediction repeat it.</p>
 
