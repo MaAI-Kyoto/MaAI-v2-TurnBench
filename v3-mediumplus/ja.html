@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="音声 LLM ベースの教師モデルから対話 6,400 時間で蒸留し、TurnBench v2 に向けて finetune した、CPU で動く完全に因果的な音声活動予測（VAP）モデル">
+<title>MaAI-v3 medium+：CPU で動く VAP モデル（TurnBench v2）</title>
+<link rel="icon" href="assets/maai_logo.png">
+<style>
+:root{--bg:#ffffff;--fg:#1f2328;--mut:#656d76;--card:#f6f8fa;--line:#d0d7de;--blue:#1f77b4;--gold:#d4a20b;
+--gold-ink:#8a6a07;--hl:#eaf3fb;--figbg:#ffffff}
+@media (prefers-color-scheme: dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--card:#161b22;--line:#30363d;
+--blue:#3f8fd0;--gold:#c4961a;--gold-ink:#d9ab3a;--hl:#13263a;--figbg:#ffffff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.7 system-ui,-apple-system,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif}
+a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
+main{max-width:1040px;margin:0 auto;padding:0 18px 72px}
+header.hero{text-align:center;padding:40px 18px 28px;position:relative}
+header.hero::before,header.hero::after{content:"";position:absolute;left:50%;transform:translateX(-50%);
+width:min(560px,80%);height:5px;border-radius:3px}
+header.hero::before{top:14px;background:var(--gold)} header.hero::after{bottom:0;background:var(--blue)}
+.hero img.logo{width:96px;height:96px;border-radius:20px}
+@media (prefers-color-scheme: dark){.hero img.logo{background:#ffffff;padding:6px;box-shadow:0 0 0 1px var(--line)}}
+.hero h1{font-size:2.6rem;line-height:1.15;margin:.2em 0 .1em;letter-spacing:.01em}
+.hero .tag{font-size:1.12rem;color:var(--mut);margin:.2em auto .8em;max-width:720px}
+.hero p{margin-left:auto;margin-right:auto} .hero .who{font-size:.98rem;margin:.2em auto} .hero .who .org{color:var(--mut)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0 6px}
+.btn{display:inline-block;padding:7px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);
+color:var(--fg);font-size:.93rem;font-weight:600}
+.btn:hover{border-color:var(--blue);color:var(--blue);text-decoration:none}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff} .btn.primary:hover{color:#fff;opacity:.9}
+.lang{font-size:.88rem;color:var(--mut);margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:28px 0 8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;border-top:4px solid var(--blue)}
+.stat.gold{border-top-color:var(--gold)}
+.stat .v{font-size:1.9rem;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat .k{color:var(--mut);font-size:.88rem}
+h2{font-size:1.35rem;margin:2.2em 0 .5em;padding-left:12px;border-left:5px solid var(--gold);line-height:1.3}
+h3{font-size:1.05rem;margin:1.4em 0 .3em}
+p,li{max-width:900px} ul{padding-left:1.3em} li{margin:.25em 0}
+code{font:.88em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--card);
+border:1px solid var(--line);border-radius:5px;padding:.08em .35em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.95rem}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{color:var(--mut);font-weight:600;font-size:.88rem}
+tr.ours td{background:var(--hl);font-weight:700}
+tr:last-child td{border-bottom:none}
+figure{margin:16px 0} figure img{width:100%;height:auto;background:var(--figbg);border-radius:8px;border:1px solid var(--line)}
+figcaption{color:var(--mut);font-size:.9rem;margin-top:6px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 12px 6px;position:relative}
+.chart h4{margin:0 0 2px;font-size:.98rem} .chart .legend{font-size:.84rem;color:var(--mut);margin-bottom:2px}
+.chart .legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:.25em;margin:0 5px 0 10px}
+.chart .legend i.dash{height:0;border-top:2px dashed var(--mut);background:none}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart .grid line{stroke:var(--line);stroke-width:1} .chart .axis text{fill:var(--mut);font-size:11px}
+.chart .lab{font-size:12px;font-weight:600} .chart .ref{stroke-width:1.5;stroke-dasharray:4 4;opacity:.8}
+.chart .reflab{font-size:11px;fill:var(--mut)}
+.chart .pt{stroke:var(--card);stroke-width:2;cursor:pointer} .chart .hit{fill:transparent;cursor:pointer}
+.arch{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 8px;margin:14px 0}
+.arch svg{width:100%;height:auto;display:block}
+.arch .bx{fill:var(--bg);stroke:var(--blue);stroke-width:1.6}
+.arch .bx.frz{stroke:var(--mut);stroke-dasharray:5 4}
+.arch .bx.out{stroke:var(--gold);stroke-width:1.8}
+.arch .bx.io{fill:none;stroke:var(--line)}
+.arch text{fill:var(--fg);font-size:14px;font-family:inherit} .arch .s{fill:var(--mut);font-size:12px}
+.arch .ar{stroke:var(--mut);stroke-width:1.5;fill:none;marker-end:url(#ah)} .arch #ah path{fill:var(--mut)}
+.arch .lg{font-size:11px;fill:var(--mut)}
+.tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;
+padding:5px 9px;font-size:.82rem;box-shadow:0 4px 14px rgba(0,0,0,.12);white-space:nowrap;opacity:0;transition:opacity .1s}
+.note{color:var(--mut);font-size:.92rem}
+.refs li{margin:.6em 0} .refs .t{font-style:italic}
+footer{border-top:1px solid var(--line);margin-top:56px;padding-top:16px;color:var(--mut);font-size:.88rem;text-align:center}
+
+.todo{background:#fff3bf;color:#5c3c00;border-radius:4px;padding:0 4px}
+@media (prefers-color-scheme: dark){.todo{background:#5c4a00;color:#ffe8a3}}
+.draft{background:var(--hl);border:1px solid var(--line);border-radius:8px;padding:6px 14px;font-size:.85rem;color:var(--mut);
+max-width:1040px;margin:10px auto 0}
+</style>
+</head>
+<body>
+<header class="hero">
+<img class="logo" src="assets/maai_logo.png" alt="MaAI logo">
+<h1>MaAI-v3 medium+</h1>
+<p class="tag">音声 LLM ベースの教師モデルから対話 6,400 時間で蒸留し、TurnBench v2 に向けて finetune した、CPU で動く完全に因果的な音声活動予測（VAP）モデル</p>
+<p class="who">Kazushi Kato &amp; Koji Inoue</p>
+<p class="who"><span class="org">Kyoto University</span> · 2026 年 12 月 27 日</p>
+<div class="btns">
+<a class="btn primary" href="https://github.com/MaAI-Kyoto/MaAI">コード（MaAI）</a>
+<a class="btn" href="https://github.com/SesameAILabs/turnbench">TurnBench</a>
+<a class="btn" href="https://turnbench.sesame.com/">リーダーボード</a>
+</div>
+<div class="lang"><a href="index.html">English</a></div>
+</header>
+
+<main>
+<section class="stats">
+<div class="stat "><div class="v">0.896</div><div class="k">dev EOT AUC @ +200 ms</div></div>
+<div class="stat "><div class="v">0.877</div><div class="k">dev INT AUC @ +200 ms</div></div>
+<div class="stat gold"><div class="v">4,800 万</div><div class="k">学習するパラメータ（Mimi と Nemotron 0.6B のエンコーダーは凍結）</div></div>
+<div class="stat gold"><div class="v">51 ms</div><div class="k">80 ms ごとの処理時間（CPU 8 コア・Intel Xeon 6944P）</div></div>
+</section>
+<p>このページは、TurnBench v2 への 3 つ目の提出モデル <b>MaAI-v3 medium+</b> の説明です。2 つのストリーミング音声エンコーダー
+<a href="https://huggingface.co/kyutai/mimi">Mimi</a> と <a href="https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b">Nemotron Speech Streaming 0.6B</a>
+（どちらも凍結）を使う音声活動予測（Voice Activity Projection、VAP）モデルで、音声 LLM ベースの VAP の教師モデルから英語の対話 6,400 時間で蒸留したあと、
+TurnBench の学習用データ（otoSpeech-full-duplex-turn-104h）で finetune しました。完全に因果的で 80&nbsp;ms ごとに出力する点は、これまでの提出と同じです。
+<a href="https://maai-kyoto.github.io/MaAI-v2-TurnBench/v3-large/ja.html">MaAI-v3 large</a> と違って GPU は要らず、CPU だけでリアルタイムに動きます。</p>
+<div class="card"><table>
+<tr><th></th><th>test EOT</th><th>test INT</th><th>dev EOT</th><th>dev INT</th></tr>
+<tr class="ours"><td>MaAI-v3 medium+（今回の提出）</td><td>–</td><td>–</td><td>0.896</td><td>0.877</td></tr>
+<tr><td>MaAI-v3 medium+ の finetune 前（MaAI で公開しているモデル）</td><td>–</td><td>–</td><td>0.894</td><td>0.873</td></tr>
+<tr><td>MaAI-v3 large（2 つ目の提出、GPU）</td><td>0.917</td><td>0.907</td><td>0.903</td><td>0.891</td></tr>
+<tr><td>MaAI-v2（1 つ目の提出）</td><td>0.885</td><td>0.871</td><td>0.871</td><td>0.852</td></tr>
+<tr><td>VAP ベースライン（TurnBench の論文）</td><td>0.822</td><td>0.801</td><td>0.804</td><td>0.760</td></tr>
+</table></div>
+<p class="note">+200&nbsp;ms での AUC です。test の点数は TurnBench の運営が非公開の判定点で採点し、
+<a href="https://turnbench.sesame.com/">リーダーボード</a>に載せるものです。ほかの数値は、すべて公開されている TurnBench v2 の dev セットでの値です。</p>
+
+<h2>1. モデル</h2>
+<p>MaAI の VAP の考え方（<a href="https://arxiv.org/abs/2401.04868">Inoue et al., 2024</a>）はそのままに、音声エンコーダーを 2 つの凍結したストリーミング
+音声エンコーダーにしたモデルです。どちらも 12.5&nbsp;Hz（80&nbsp;ms ごとに 1 回出力）で動きます。話者ごとのチャネルを別々にエンコーダーに通し、
+全層の出力を学習した重みで混ぜたものを VAP の Transformer が読みます。</p>
+<ul>
+<li><b>エンコーダー</b>（凍結）：ニューラル音声コーデック <a href="https://huggingface.co/kyutai/mimi">Mimi</a>（Kyutai）のエンコーダー（因果的、12.5&nbsp;Hz。
+SEANet の出力と Transformer 8 層の、計 9 層を使用）と、<a href="https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b">Nemotron Speech Streaming 0.6B</a>（NVIDIA）の
+キャッシュ付きストリーミング FastConformer エンコーダー（80&nbsp;ms ごと、全 25 層を使用）です。Nemotron は音声認識のモデルですが、使うのはエンコーダーの内部状態だけで、
+デコーダー・書き起こし・認識結果はどこにも使っていません。</li>
+<li><b>VAP の Transformer</b>（学習する部分）：チャネル内の自己注意層（2 層）のあとにチャネル間の層（4 層）が続く、元の VAP
+（<a href="https://arxiv.org/abs/2205.09812">Ekstedt &amp; Skantze, 2022</a>）と同じ形です（幅 768、12 ヘッド）。層を混ぜる重みと合わせて、学習するパラメータは 4,800 万です。</li>
+<li><b>出力</b>：VAP ヘッド（両話者が今後話すかどうかを 0–0.24、0.24–0.72、0.72–1.44、1.44–2.4 秒の 4 区間で表した、256 通りの
+状態の確率分布）と、話者ごとの VAD ヘッドです。</li>
+</ul>
+<div class="arch"><svg viewBox="0 0 1460 240" role="img" aria-label="architecture"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs><rect class="bx io" x="150" y="4" width="462" height="232" rx="12"/><text class="s" x="381" y="20" text-anchor="middle">凍結したエンコーダー（12.5 Hz、2 人の話者で同じ重み）</text><rect class="bx io" x="2" y="40" width="144" height="50" rx="9"/><text x="74.0" y="61.0" text-anchor="middle">話者 1 の音声</text><text class="s" x="74.0" y="78.0" text-anchor="middle">16 kHz・因果的・+5 ms</text><rect class="bx frz" x="170" y="28" width="280" height="32" rx="9"/><text x="310.0" y="49.0" text-anchor="middle">Mimi（全 9 層）</text><rect class="bx frz" x="170" y="70" width="280" height="32" rx="9"/><text x="310.0" y="91.0" text-anchor="middle">Nemotron 0.6B（全 25 層）</text><path class="ar" d="M146,65 C157,65 157,44 168,44"/><path class="ar" d="M146,65 C157,65 157,86 168,86"/><rect class="bx " x="490" y="40" width="110" height="50" rx="9"/><text x="545.0" y="61.0" text-anchor="middle">層の混合</text><text class="s" x="545.0" y="78.0" text-anchor="middle">学習した重み</text><path class="ar" d="M450,44 C470,44 470,59 488,59"/><path class="ar" d="M450,86 C470,86 470,71 488,71"/><path class="ar" d="M600,65 L630,65"/><rect class="bx " x="632" y="40" width="140" height="50" rx="9"/><text x="702.0" y="61.0" text-anchor="middle">チャネル内</text><text class="s" x="702.0" y="78.0" text-anchor="middle">自己注意</text><rect class="bx io" x="2" y="160" width="144" height="50" rx="9"/><text x="74.0" y="181.0" text-anchor="middle">話者 2 の音声</text><text class="s" x="74.0" y="198.0" text-anchor="middle">16 kHz・因果的・+5 ms</text><rect class="bx frz" x="170" y="148" width="280" height="32" rx="9"/><text x="310.0" y="169.0" text-anchor="middle">Mimi（全 9 層）</text><rect class="bx frz" x="170" y="190" width="280" height="32" rx="9"/><text x="310.0" y="211.0" text-anchor="middle">Nemotron 0.6B（全 25 層）</text><path class="ar" d="M146,185 C157,185 157,164 168,164"/><path class="ar" d="M146,185 C157,185 157,206 168,206"/><rect class="bx " x="490" y="160" width="110" height="50" rx="9"/><text x="545.0" y="181.0" text-anchor="middle">層の混合</text><text class="s" x="545.0" y="198.0" text-anchor="middle">学習した重み</text><path class="ar" d="M450,164 C470,164 470,179 488,179"/><path class="ar" d="M450,206 C470,206 470,191 488,191"/><path class="ar" d="M600,185 L630,185"/><rect class="bx " x="632" y="160" width="140" height="50" rx="9"/><text x="702.0" y="181.0" text-anchor="middle">チャネル内</text><text class="s" x="702.0" y="198.0" text-anchor="middle">自己注意</text><path class="ar" d="M772,65 C784.0,65 784.0,110 796,110"/><path class="ar" d="M772,185 C784.0,185 784.0,140 796,140"/><rect class="bx " x="798" y="100" width="190" height="50" rx="9"/><text x="893.0" y="121.0" text-anchor="middle">チャネル間</text><text class="s" x="893.0" y="138.0" text-anchor="middle">Transformer</text><path class="ar" d="M988,115 C999.0,115 999.0,65 1010,65"/><path class="ar" d="M988,135 C999.0,135 999.0,185 1010,185"/><rect class="bx " x="1012" y="40" width="190" height="50" rx="9"/><text x="1107.0" y="61.0" text-anchor="middle">VAP ヘッド</text><text class="s" x="1107.0" y="78.0" text-anchor="middle">256 状態 × 4 区間（2.4 秒）</text><rect class="bx " x="1012" y="160" width="190" height="50" rx="9"/><text x="1107.0" y="181.0" text-anchor="middle">VAD ヘッド</text><text class="s" x="1107.0" y="198.0" text-anchor="middle">話者ごと</text><path class="ar" d="M1202,65 L1214,65"/><rect class="bx out" x="1216" y="12" width="236" height="46" rx="9"/><text x="1334.0" y="31.0" text-anchor="middle">EOT(s)</text><text class="s" x="1334.0" y="48.0" text-anchor="middle">相手だけが話す確率（0.72–2.4 秒先）</text><rect class="bx out" x="1216" y="66" width="236" height="46" rx="9"/><text x="1334.0" y="85.0" text-anchor="middle">INT(s)</text><text class="s" x="1334.0" y="102.0" text-anchor="middle">本人が話す確率（0.72–2.4 秒先）</text><rect class="bx frz" x="798" y="214" width="22" height="14" rx="4"/><text class="lg" x="826" y="225">凍結</text><rect class="bx" x="880" y="214" width="22" height="14" rx="4"/><text class="lg" x="908" y="225">学習する部分（4,800 万）</text><rect class="bx out" x="1090" y="214" width="22" height="14" rx="4"/><text class="lg" x="1118" y="225">TurnBench の出力</text></svg></div>
+
+<h2>2. 学習</h2>
+<ul>
+<li><b>蒸留による事前学習</b>：英語の 2 チャネルの対話 約 6,400 時間（Seamless Interaction、Fisher English、Open Yap 1K、Switchboard コーパス、
+Online Conversation Dataset）で学習しました。MaAI-v3 large と同じデータです。教師は MaAI v3 の英語の large モデルです
+（Voxtral Mini 4B Realtime を使う VAP モデルで、同じデータで事前学習したもの。otoSpeech での finetune はしていません）。
+損失は次の 4 つの和です：教師の 256 状態の分布との KL ダイバージェンス（温度 2）、ソフトラベル（各区間で各話者が話している時間の割合）に対する VAP の損失、
+VAD の損失、イベントの損失（継続・交代、重なり、交代の予測の各イベントで、次にどちらが話すかを当てる二値交差エントロピー）。
+重みは、同じデータから検証用に取り分けた会話で VAP の損失が最小になったものを使います。これは MaAI で公開している v3 の英語 medium+ モデルそのもので、
+dev の AUC は EOT 0.894、INT 0.873 です。</li>
+<li><b>finetune</b>：TurnBench の学習用データ（otoSpeech-full-duplex-turn-104h）だけを使いました。ほかの提出と同じ分け方（399 会話で学習し、
+21 会話を検証用に取り分け）で、発話区間は SRT のアノテーションから作りました。損失は事前学習と同じですが、教師を 2 つ目の提出の MaAI-v3 large（上の large モデルを同じデータで finetune したもの）に替えました
+（温度 2、重み 1）。学習率は 2e-5 で、検証損失が 8 エポック続けて下がらなかったところで止めました。最終的な重みは、otoSpeech の検証損失が最小のものです。</li>
+<li>TurnBench の dev・test の音声やラベルは学習に一切使っていません。どの時点の重みを使うかは、検証損失だけで決めました。TurnBench の dev は、出力の読み方としきい値を決めるのに使いました。</li>
+</ul>
+<div class="charts">
+<div class="chart"><h4>蒸留による事前学習の VAP 損失</h4><div class="legend"><i style="background:var(--blue)"></i>学習<i style="background:var(--gold)"></i>検証（取り分けた 64 会話） · ◆ 使った重み</div><div id="chart-pre-loss"></div></div>
+<div class="chart"><h4>finetune の otoSpeech-104h の VAP 損失</h4><div class="legend"><i style="background:var(--blue)"></i>学習<i style="background:var(--gold)"></i>検証（取り分けた 21 会話） · ◆ 提出モデル</div><div id="chart-ft-loss"></div></div>
+</div>
+<p class="note">VAP の損失はソフトラベルへの KL ダイバージェンスです。1 エポックは、学習用の切り出しを全部 1 回ずつ使う量です（事前学習は 80 秒の切り出し 436,434 本、
+finetune は 8,162 本）。点にマウスを乗せると値が表示されます。</p>
+
+<h2>3. VAP の出力から TurnBench の確率へ</h2>
+<p>TurnBench は、各話者 <i>s</i> について「<i>s</i> のターンが終わる確率」（EOT）と「<i>s</i> が発話権を取る確率」（INT）を求めます。
+どちらも VAP の出力からそのまま読み取ります（識別器の追加や確率の校正はしていません）。</p>
+<ul>
+<li><b>話者 <i>s</i> の EOT</b> ＝ 遠い 2 区間（0.72–2.4 秒先）で話しているのが<i>相手だけ</i>である確率を、2 人ぶんで正規化したもの：
+<i>m</i>(相手) / (<i>m</i>(相手) + <i>m</i>(<i>s</i>))。<i>m</i>(<i>x</i>) は、256 状態のうち「<i>x</i> は話していて、もう一人は黙っている」状態の確率を、
+遠い 2 区間について足し合わせたものです。</li>
+<li><b>話者 <i>s</i> の INT</b> ＝ <i>s</i> 本人が遠い 2 区間（0.72–2.4 秒先）で話している確率の平均：256 状態のうち <i>s</i> が話している状態の
+確率を足し合わせて求めます（MaAI の <code>p_bins</code>）。MaAI-v2・MaAI-v3 large と同じ読み方です。</li>
+</ul>
+<p>値が大きいほど、EOT では交代が起きやすく、INT では割り込みである可能性が高いことを表します。EOT には、これまでの提出では相手の <code>p_future</code>
+（2 人が重なって話す場合も含む）を使っていました。このモデルでは、<code>p_future</code> だと dev で 0.893、上の「相手だけ」の読み方だと 0.896 です。
+TurnBench の VAP ベースラインと同じく近い未来（<code>p_now</code>、0–0.72 秒先）を使うと、同じモデルで 0.867（EOT）/ 0.804（INT）になります。</p>
+<p><b>フレームとの対応</b>：80&nbsp;ms ごとに予測します。時刻 <i>t</i> までの音声から出した予測を、<i>t</i> で終わるフレームの値にします
+（フレーム <i>i</i> ＝ [<i>i</i>/12.5, (<i>i</i>+1)/12.5)）。最後の予測より後ろのフレームには最後の値を入れます。</p>
+
+<h2>4. 因果性</h2>
+<p>どのフレームの値も、そのフレームの終わりまでの音声だけで決まります。</p>
+<ul>
+<li>48&nbsp;kHz の音声を、ほかの提出と同じ因果的な FIR フィルタ（<code>scipy.signal.resample_poly</code> と同じ折り返し防止フィルタを因果的に
+かけたもの：先読みなし、遅れ 0.625&nbsp;ms）で 16&nbsp;kHz にします。</li>
+<li>2 つのエンコーダーはどちらも因果的で、ストリーミングで動かします。ただし Nemotron のログメル特徴量の窓が中心合わせなので、そのままでは各ステップが
+フレームの終わりより 5&nbsp;ms 未満だけ先の音声を見ます。そこで MaAI-v3 large と同じく、入力全体を 5&nbsp;ms 遅らせました（頭に 5&nbsp;ms の無音を足し、長さは変えない）。
+各会話を頭から終わりまで 1 本のストリーミングで通します（VAP の Transformer が見るのは直近 30 秒）。リアルタイムで動かすときと同じです。</li>
+</ul>
+<p><b>途中から音声を置き換える実験</b>：dev の 1 会話の冒頭 60 秒について、元の音声と、30.0 秒より後ろを両話者とも雑音に置き換えた音声を、提出と同じ手順で推論しました。
+30.0 秒までに終わるフレームの出力 375 個は、すべて完全に一致しました（差 0）。値が変わるのは、30.08 秒で終わるフレームからです。</p>
+<p><b>速さ</b>：<a href="https://github.com/MaAI-Kyoto/MaAI">MaAI</a> でリアルタイムに 80&nbsp;ms ずつ両話者を処理すると、1 ステップの処理時間は Intel Xeon 6944P の 8 コアで中央値 51.4&nbsp;ms（95 パーセンタイル 58.9&nbsp;ms、実時間比 0.65）でした。Nemotron の重みは 8 ビット（MaAI の CPU での既定）です。MaAI-v3 large と違い、GPU は要りません。</p>
+
+<h2>5. しきい値</h2>
+<p>宣言したしきい値は <b>EOT 0.2969</b>、<b>INT 0.3245</b> です。dev で、+200&nbsp;ms の balanced accuracy が最大になる値を選びました
+（dev の balanced accuracy はそれぞれ 0.822 と 0.805）。</p>
+
+<h2>6. 結果</h2>
+<p>TurnBench v2 の dev での値です（公式の採点器で計算）。</p>
+<div class="card"><table>
+<tr><th></th><th>+0&nbsp;ms</th><th>+200&nbsp;ms</th><th>+500&nbsp;ms</th><th>bal. acc. @ +200&nbsp;ms</th></tr>
+<tr><td>EOT</td><td>0.884</td><td><b>0.896</b></td><td>0.891</td><td>0.822</td></tr>
+<tr><td>INT</td><td>0.736</td><td><b>0.877</b></td><td>0.933</td><td>0.805</td></tr>
+</table></div>
+<p class="note">test の点数は、リーダーボードに載ったら追加します。</p>
+
+<h2>7. データとライセンス</h2>
+<ul>
+<li>事前学習のデータ：<a href="https://huggingface.co/datasets/facebook/seamless-interaction">Seamless Interaction</a>（CC BY-NC 4.0）、
+Fisher English Training Speech Part 1・2（<a href="https://catalog.ldc.upenn.edu/LDC2004S13">LDC2004S13</a>、
+<a href="https://catalog.ldc.upenn.edu/LDC2005S13">LDC2005S13</a>）、<a href="https://theagenticdatacompany.com/open-yap-1k">Open Yap 1K</a>
+（The Agentic Data Company、同社のデータ利用契約のもとで使用）、<a href="https://catalog.ldc.upenn.edu/LDC97S62">Switchboard コーパス</a>、
+<a href="https://www.arxiv.org/abs/2506.21191">Online Conversation Dataset</a>。</li>
+<li>finetune のデータ：<a href="https://huggingface.co/datasets/otoearth/otoSpeech-full-duplex-turn-104h">otoSpeech-full-duplex-turn-104h</a>
+（oto Speech License v1.0、非商用の研究利用に限る）。このライセンスのため、finetune した重みは公開しません。finetune 前の重みは
+<a href="https://github.com/MaAI-Kyoto/MaAI">MaAI</a>（v3、英語、medium+）で使えます。</li>
+<li>評価：TurnBench v2 の dev・test（<a href="https://huggingface.co/datasets/mundo-ai/turn-benchmark-dev">mundo-ai/turn-benchmark-dev</a>、
+<a href="https://huggingface.co/datasets/mundo-ai/turn-benchmark-test">mundo-ai/turn-benchmark-test</a>）。</li>
+<li>エンコーダー：Kyutai の <a href="https://huggingface.co/kyutai/mimi">Mimi</a>（CC BY 4.0）と NVIDIA の
+<a href="https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b">Nemotron Speech Streaming 0.6B</a>（NVIDIA Open Model License）。
+教師：Mistral AI の <a href="https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602">Voxtral Mini 4B Realtime</a>（Apache 2.0）。</li>
+</ul>
+
+<h2>参考文献</h2>
+<ol class="refs">
+<li>Freeman Jiang et al. <span class="t">TurnBench: A Multi-Domain Benchmark for Turn-Taking Dynamics in Spoken Dialogue.</span> arXiv preprint, 2026.
+<a href="https://arxiv.org/abs/2608.25218">arXiv:2608.25218</a></li>
+<li>Koji Inoue et al. <span class="t">Real-time and Continuous Turn-taking Prediction Using Voice Activity Projection.</span> International
+Workshop on Spoken Dialogue Systems Technology (IWSDS), 2024. <a href="https://arxiv.org/abs/2401.04868">arXiv:2401.04868</a></li>
+<li>Erik Ekstedt &amp; Gabriel Skantze. <span class="t">Voice Activity Projection: Self-supervised Learning of Turn-taking Events.</span>
+Interspeech, 2022. <a href="https://arxiv.org/abs/2205.09812">arXiv:2205.09812</a></li>
+<li>Mimi: <a href="https://huggingface.co/kyutai/mimi">https://huggingface.co/kyutai/mimi</a></li>
+<li>Nemotron Speech Streaming 0.6B: <a href="https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b">https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b</a></li>
+<li>MaAI: <a href="https://github.com/MaAI-Kyoto/MaAI">https://github.com/MaAI-Kyoto/MaAI</a></li>
+</ol>
+
+<footer>MaAI-v3 medium+ · TurnBench v2 submission · <a href="https://github.com/MaAI-Kyoto/MaAI">MaAI</a></footer>
+</main>
+<script>window.CHART_LABELS={"upd": "エポック", "updates": "エポック", "val": "検証", "train": "学習", "preLoss": "事前学習の検証損失", "ftLoss": "finetune の検証損失"};</script>
+<script>
+(function(){
+const C = {"pre_train": [[0.0183, 1.8999], [0.0367, 1.7224], [0.055, 1.6986], [0.0733, 1.6772], [0.0917, 1.6722], [0.11, 1.6482], [0.1283, 1.6632], [0.1466, 1.6376], [0.165, 1.6392], [0.1833, 1.633], [0.2016, 1.6545], [0.22, 1.6428], [0.2383, 1.6492], [0.2566, 1.6287], [0.275, 1.6108], [0.2933, 1.6282], [0.3116, 1.6238], [0.3299, 1.6166], [0.3483, 1.6061], [0.3666, 1.6148], [0.3849, 1.6235], [0.4033, 1.6229], [0.4216, 1.6149], [0.4399, 1.6112], [0.4583, 1.6192], [0.4766, 1.6043], [0.4949, 1.6055], [0.5133, 1.5798], [0.5316, 1.6165], [0.5499, 1.5912], [0.5682, 1.6157], [0.5866, 1.6108], [0.6049, 1.6066], [0.6232, 1.6046], [0.6416, 1.5993], [0.6599, 1.5929], [0.6782, 1.5953], [0.6966, 1.6052], [0.7149, 1.5908], [0.7332, 1.5995], [0.7515, 1.5904], [0.7699, 1.6069], [0.7882, 1.6058], [0.8065, 1.5932], [0.8249, 1.5987], [0.8432, 1.6029], [0.8615, 1.5851], [0.8799, 1.5997], [0.8982, 1.5828], [0.9165, 1.593], [0.9348, 1.5854], [0.9532, 1.593], [0.9715, 1.5983], [0.9898, 1.5903], [1.0082, 1.5797], [1.0265, 1.5879], [1.0448, 1.5969], [1.0632, 1.5878], [1.0815, 1.5867], [1.0998, 1.5816], [1.1182, 1.5739], [1.1365, 1.5864], [1.1548, 1.5736], [1.1731, 1.5913], [1.1915, 1.5855], [1.2098, 1.5785], [1.2281, 1.5689], [1.2465, 1.589], [1.2648, 1.5771], [1.2831, 1.5789], [1.3015, 1.5821], [1.3198, 1.5731], [1.3381, 1.5726], [1.3564, 1.5673], [1.3748, 1.5709], [1.3931, 1.5732], [1.4114, 1.5767], [1.4298, 1.5703], [1.4481, 1.5776], [1.4664, 1.5821], [1.4848, 1.5702], [1.5031, 1.572], [1.5214, 1.577], [1.5398, 1.5746], [1.5581, 1.568], [1.5764, 1.5675], [1.5947, 1.5709], [1.6131, 1.5812], [1.6314, 1.5603], [1.6497, 1.5846], [1.6681, 1.5803], [1.6864, 1.5762], [1.7047, 1.571], [1.7231, 1.5822], [1.7414, 1.5651], [1.7597, 1.5777], [1.778, 1.578], [1.7964, 1.5693]], "pre_val": [[0.0183, 1.6287], [0.0367, 1.586], [0.055, 1.5627], [0.0733, 1.5541], [0.0917, 1.5439], [0.11, 1.5373], [0.1283, 1.5276], [0.1466, 1.5216], [0.165, 1.5168], [0.1833, 1.5126], [0.2016, 1.5109], [0.22, 1.509], [0.2383, 1.5064], [0.2566, 1.5046], [0.275, 1.5029], [0.2933, 1.5002], [0.3116, 1.4974], [0.3299, 1.4957], [0.3483, 1.4939], [0.3666, 1.4927], [0.3849, 1.4907], [0.4033, 1.4888], [0.4216, 1.4879], [0.4399, 1.4867], [0.4583, 1.486], [0.4766, 1.4851], [0.4949, 1.484], [0.5133, 1.483], [0.5316, 1.4825], [0.5499, 1.4815], [0.5682, 1.4805], [0.5866, 1.4793], [0.6049, 1.4786], [0.6232, 1.4779], [0.6416, 1.4767], [0.6599, 1.4758], [0.6782, 1.4751], [0.6966, 1.4746], [0.7149, 1.4742], [0.7332, 1.474], [0.7515, 1.4737], [0.7699, 1.4733], [0.7882, 1.4733], [0.8065, 1.4724], [0.8249, 1.472], [0.8432, 1.4716], [0.8615, 1.4713], [0.8799, 1.4709], [0.8982, 1.4707], [0.9165, 1.4706], [0.9348, 1.4703], [0.9532, 1.4698], [0.9715, 1.4696], [0.9898, 1.4693], [1.0082, 1.4691], [1.0265, 1.469], [1.0448, 1.4686], [1.0632, 1.4682], [1.0815, 1.468], [1.0998, 1.4679], [1.1182, 1.4676], [1.1365, 1.4675], [1.1548, 1.4672], [1.1731, 1.4665], [1.1915, 1.4664], [1.2098, 1.4659], [1.2281, 1.4656], [1.2465, 1.4654], [1.2648, 1.4651], [1.2831, 1.4647], [1.3015, 1.4644], [1.3198, 1.464], [1.3381, 1.4636], [1.3564, 1.4633], [1.3748, 1.4631], [1.3931, 1.4629], [1.4114, 1.4627], [1.4298, 1.4624], [1.4481, 1.4622], [1.4664, 1.462], [1.4848, 1.4617], [1.5031, 1.4612], [1.5214, 1.4611], [1.5398, 1.4608], [1.5581, 1.4606], [1.5764, 1.4604], [1.5947, 1.4601], [1.6131, 1.4599], [1.6314, 1.46], [1.6497, 1.4601], [1.6681, 1.4601], [1.6864, 1.4602], [1.7047, 1.4602], [1.7231, 1.4602], [1.7414, 1.4602], [1.7597, 1.46], [1.778, 1.46], [1.7964, 1.46]], "ft_train": [[0.098, 1.5881], [0.196, 1.4262], [0.294, 1.3993], [0.3921, 1.4051], [0.4901, 1.3697], [0.5881, 1.4], [0.6861, 1.3854], [0.7841, 1.377], [0.8821, 1.3782], [0.9802, 1.3489], [1.0782, 1.3656], [1.1762, 1.3725], [1.2742, 1.3841], [1.3722, 1.3521], [1.4702, 1.3303], [1.5682, 1.3378], [1.6663, 1.3495], [1.7643, 1.3386], [1.8623, 1.358], [1.9603, 1.3177], [2.0583, 1.3484], [2.1563, 1.3574], [2.2543, 1.355], [2.3524, 1.3529], [2.4504, 1.3231], [2.5484, 1.3348], [2.6464, 1.3523], [2.7444, 1.329]], "ft_val": [[0.098, 1.4612], [0.196, 1.3971], [0.294, 1.3884], [0.3921, 1.3807], [0.4901, 1.3775], [0.5881, 1.3733], [0.6861, 1.3704], [0.7841, 1.3698], [0.8821, 1.369], [0.9802, 1.3678], [1.0782, 1.3677], [1.1762, 1.3665], [1.2742, 1.3665], [1.3722, 1.3651], [1.4702, 1.3646], [1.5682, 1.3646], [1.6663, 1.3643], [1.7643, 1.3637], [1.8623, 1.3632], [1.9603, 1.3637], [2.0583, 1.3633], [2.1563, 1.3636], [2.2543, 1.3636], [2.3524, 1.3635], [2.4504, 1.3638], [2.5484, 1.3641], [2.6464, 1.3649], [2.7444, 1.3643]]}, L = window.CHART_LABELS;
+const W=460,H=270,m={l:52,r:58,t:14,b:36};
+function chart(id,o){
+  const el=document.getElementById(id); if(!el) return;
+  const x=v=>m.l+(W-m.l-m.r)*(v-o.xmin)/(o.xmax-o.xmin), y=v=>m.t+(H-m.t-m.b)*(o.ymax-v)/(o.ymax-o.ymin);
+  let g='';
+  for(let k=0;k<=o.ticks;k++){const v=o.ymin+(o.ymax-o.ymin)*k/o.ticks;
+    g+=`<g class="grid"><line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}"/></g><g class="axis"><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${v.toFixed(o.dec)}</text></g>`;}
+  o.xt.forEach(t=>{g+=`<g class="axis"><text x="${x(t)}" y="${H-m.b+18}" text-anchor="middle">${o.xfmt(t)}</text></g>`;});
+  g+=`<g class="axis"><text x="${(m.l+W-m.r)/2}" y="${H-2}" text-anchor="middle">${o.xlabel}</text></g>`;
+  (o.refs||[]).forEach(r=>{g+=`<line class="ref" x1="${m.l}" x2="${W-m.r}" y1="${y(r.v)}" y2="${y(r.v)}" style="stroke:var(${r.c})"/>`;});
+  let pts=[];
+  o.series.forEach(s=>{
+    g+=`<path d="${s.p.map((q,i)=>`${i?'L':'M'}${x(q[0])},${y(q[1])}`).join('')}" fill="none" style="stroke:var(${s.c})" stroke-width="2" stroke-linejoin="round"/>`;
+    s.p.forEach(q=>{const sel=(o.sel!==undefined&&q[0]===o.sel);
+      if(s.dots||sel) pts.push({x:x(q[0]),y:y(q[1]),c:s.c,sh:sel?'d':'c',t:`${s.name} · ${(o.tipfmt||o.xfmt)(q[0])} ${o.xunit}: <b>${q[1].toFixed(o.tipdec)}</b>`});});
+    const q=s.p[s.p.length-1]; g+=`<text class="lab" x="${x(q[0])+8}" y="${y(q[1])+4+(s.dy||0)}" style="fill:var(${s.c})">${s.name}</text>`;
+    if(!s.dots){s.p.forEach(q=>{pts.push({x:x(q[0]),y:y(q[1]),c:s.c,sh:'h',t:`${s.name} · ${(o.tipfmt||o.xfmt)(q[0])} ${o.xunit}: <b>${q[1].toFixed(o.tipdec)}</b>`});});}
+  });
+  pts.forEach((p,i)=>{
+    if(p.sh==='d') g+=`<rect class="pt" x="${p.x-6}" y="${p.y-6}" width="12" height="12" transform="rotate(45 ${p.x} ${p.y})" style="fill:var(${p.c})"/>`;
+    else if(p.sh==='c') g+=`<circle class="pt" cx="${p.x}" cy="${p.y}" r="4.5" style="fill:var(${p.c})"/>`;
+    g+=`<circle class="hit" data-i="${i}" cx="${p.x}" cy="${p.y}" r="${p.sh==='h'?6:12}"/>`;
+  });
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria}">${g}</svg><div class="tip"></div>`;
+  const tip=el.querySelector('.tip'), svg=el.querySelector('svg');
+  svg.querySelectorAll('.hit').forEach(h=>{
+    h.addEventListener('mouseenter',()=>{const p=pts[+h.dataset.i]; tip.innerHTML=p.t;
+      const r=svg.getBoundingClientRect(), k=r.width/W, er=el.getBoundingClientRect();
+      tip.style.left=(r.left-er.left+p.x*k+10)+'px'; tip.style.top=(r.top-er.top+p.y*k-34)+'px'; tip.style.opacity=1;});
+    h.addEventListener('mouseleave',()=>{tip.style.opacity=0;});
+  });
+}
+
+const efmt=v=>v.toFixed(2);
+chart('chart-pre-loss',{xmin:0,xmax:1.8,xt:[0,0.3,0.6,0.9,1.2,1.5,1.8],xfmt:v=>String(v),tipfmt:efmt,xunit:L.upd,xlabel:L.updates,
+  ymin:1.4,ymax:1.9,ticks:5,dec:2,tipdec:4,aria:L.preLoss,sel:1.6131,series:[{name:L.train,p:C.pre_train,c:'--blue'},{name:L.val,p:C.pre_val,c:'--gold',dy:12}]});
+chart('chart-ft-loss',{xmin:0,xmax:2.8,xt:[0,0.5,1,1.5,2,2.5],xfmt:v=>String(v),tipfmt:efmt,xunit:L.upd,xlabel:L.updates,
+  ymin:1.3,ymax:1.65,ticks:7,dec:2,tipdec:4,aria:L.ftLoss,sel:1.8623,series:[{name:L.train,p:C.ft_train,c:'--blue'},{name:L.val,p:C.ft_val,c:'--gold',dy:12}]});
+})();
+</script>
+</body>
+</html>

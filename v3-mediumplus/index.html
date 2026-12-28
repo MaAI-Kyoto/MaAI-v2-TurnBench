@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="A strictly causal Voice Activity Projection model on two frozen streaming speech encoders, distilled from a speech-LLM-based teacher on 6,400 hours of dialogue and fine-tuned for TurnBench v2.">
+<title>MaAI-v3 medium+: a CPU-friendly VAP model on TurnBench v2</title>
+<link rel="icon" href="assets/maai_logo.png">
+<style>
+:root{--bg:#ffffff;--fg:#1f2328;--mut:#656d76;--card:#f6f8fa;--line:#d0d7de;--blue:#1f77b4;--gold:#d4a20b;
+--gold-ink:#8a6a07;--hl:#eaf3fb;--figbg:#ffffff}
+@media (prefers-color-scheme: dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--card:#161b22;--line:#30363d;
+--blue:#3f8fd0;--gold:#c4961a;--gold-ink:#d9ab3a;--hl:#13263a;--figbg:#ffffff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.7 system-ui,-apple-system,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif}
+a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
+main{max-width:1040px;margin:0 auto;padding:0 18px 72px}
+header.hero{text-align:center;padding:40px 18px 28px;position:relative}
+header.hero::before,header.hero::after{content:"";position:absolute;left:50%;transform:translateX(-50%);
+width:min(560px,80%);height:5px;border-radius:3px}
+header.hero::before{top:14px;background:var(--gold)} header.hero::after{bottom:0;background:var(--blue)}
+.hero img.logo{width:96px;height:96px;border-radius:20px}
+@media (prefers-color-scheme: dark){.hero img.logo{background:#ffffff;padding:6px;box-shadow:0 0 0 1px var(--line)}}
+.hero h1{font-size:2.6rem;line-height:1.15;margin:.2em 0 .1em;letter-spacing:.01em}
+.hero .tag{font-size:1.12rem;color:var(--mut);margin:.2em auto .8em;max-width:720px}
+.hero p{margin-left:auto;margin-right:auto} .hero .who{font-size:.98rem;margin:.2em auto} .hero .who .org{color:var(--mut)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0 6px}
+.btn{display:inline-block;padding:7px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);
+color:var(--fg);font-size:.93rem;font-weight:600}
+.btn:hover{border-color:var(--blue);color:var(--blue);text-decoration:none}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff} .btn.primary:hover{color:#fff;opacity:.9}
+.lang{font-size:.88rem;color:var(--mut);margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:28px 0 8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;border-top:4px solid var(--blue)}
+.stat.gold{border-top-color:var(--gold)}
+.stat .v{font-size:1.9rem;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat .k{color:var(--mut);font-size:.88rem}
+h2{font-size:1.35rem;margin:2.2em 0 .5em;padding-left:12px;border-left:5px solid var(--gold);line-height:1.3}
+h3{font-size:1.05rem;margin:1.4em 0 .3em}
+p,li{max-width:900px} ul{padding-left:1.3em} li{margin:.25em 0}
+code{font:.88em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--card);
+border:1px solid var(--line);border-radius:5px;padding:.08em .35em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.95rem}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{color:var(--mut);font-weight:600;font-size:.88rem}
+tr.ours td{background:var(--hl);font-weight:700}
+tr:last-child td{border-bottom:none}
+figure{margin:16px 0} figure img{width:100%;height:auto;background:var(--figbg);border-radius:8px;border:1px solid var(--line)}
+figcaption{color:var(--mut);font-size:.9rem;margin-top:6px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 12px 6px;position:relative}
+.chart h4{margin:0 0 2px;font-size:.98rem} .chart .legend{font-size:.84rem;color:var(--mut);margin-bottom:2px}
+.chart .legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:.25em;margin:0 5px 0 10px}
+.chart .legend i.dash{height:0;border-top:2px dashed var(--mut);background:none}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart .grid line{stroke:var(--line);stroke-width:1} .chart .axis text{fill:var(--mut);font-size:11px}
+.chart .lab{font-size:12px;font-weight:600} .chart .ref{stroke-width:1.5;stroke-dasharray:4 4;opacity:.8}
+.chart .reflab{font-size:11px;fill:var(--mut)}
+.chart .pt{stroke:var(--card);stroke-width:2;cursor:pointer} .chart .hit{fill:transparent;cursor:pointer}
+.arch{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 8px;margin:14px 0}
+.arch svg{width:100%;height:auto;display:block}
+.arch .bx{fill:var(--bg);stroke:var(--blue);stroke-width:1.6}
+.arch .bx.frz{stroke:var(--mut);stroke-dasharray:5 4}
+.arch .bx.out{stroke:var(--gold);stroke-width:1.8}
+.arch .bx.io{fill:none;stroke:var(--line)}
+.arch text{fill:var(--fg);font-size:14px;font-family:inherit} .arch .s{fill:var(--mut);font-size:12px}
+.arch .ar{stroke:var(--mut);stroke-width:1.5;fill:none;marker-end:url(#ah)} .arch #ah path{fill:var(--mut)}
+.arch .lg{font-size:11px;fill:var(--mut)}
+.tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;
+padding:5px 9px;font-size:.82rem;box-shadow:0 4px 14px rgba(0,0,0,.12);white-space:nowrap;opacity:0;transition:opacity .1s}
+.note{color:var(--mut);font-size:.92rem}
+.refs li{margin:.6em 0} .refs .t{font-style:italic}
+footer{border-top:1px solid var(--line);margin-top:56px;padding-top:16px;color:var(--mut);font-size:.88rem;text-align:center}
+
+.todo{background:#fff3bf;color:#5c3c00;border-radius:4px;padding:0 4px}
+@media (prefers-color-scheme: dark){.todo{background:#5c4a00;color:#ffe8a3}}
+.draft{background:var(--hl);border:1px solid var(--line);border-radius:8px;padding:6px 14px;font-size:.85rem;color:var(--mut);
+max-width:1040px;margin:10px auto 0}
+</style>
+</head>
+<body>
+<header class="hero">
+<img class="logo" src="assets/maai_logo.png" alt="MaAI logo">
+<h1>MaAI-v3 medium+</h1>
+<p class="tag">A strictly causal Voice Activity Projection model on two frozen streaming speech encoders, distilled from a speech-LLM-based teacher on 6,400 hours of dialogue and fine-tuned for TurnBench v2.</p>
+<p class="who">Kazushi Kato &amp; Koji Inoue</p>
+<p class="who"><span class="org">Kyoto University</span> · December 27, 2026</p>
+<div class="btns">
+<a class="btn primary" href="https://github.com/MaAI-Kyoto/MaAI">Code (MaAI)</a>
+<a class="btn" href="https://github.com/SesameAILabs/turnbench">TurnBench</a>
+<a class="btn" href="https://turnbench.sesame.com/">Leaderboard</a>
+</div>
+<div class="lang"><a href="ja.html">日本語</a></div>
+</header>
+
+<main>
+<section class="stats">
+<div class="stat "><div class="v">0.896</div><div class="k">dev EOT AUC @ +200 ms</div></div>
+<div class="stat "><div class="v">0.877</div><div class="k">dev INT AUC @ +200 ms</div></div>
+<div class="stat gold"><div class="v">48 M</div><div class="k">trainable parameters (Mimi and Nemotron 0.6B encoders frozen)</div></div>
+<div class="stat gold"><div class="v">51 ms</div><div class="k">per 80 ms step on 8 CPU cores (Intel Xeon 6944P)</div></div>
+</section>
+<p>This page describes our third TurnBench v2 submission, <b>MaAI-v3 medium+</b>: a Voice Activity Projection (VAP) model that reads
+two frozen streaming speech encoders, <a href="https://huggingface.co/kyutai/mimi">Mimi</a> and
+<a href="https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b">Nemotron Speech Streaming 0.6B</a>.
+It was trained by distillation from a speech-LLM-based VAP teacher on 6,400 hours of English dialogue and then fine-tuned on the
+TurnBench training set (otoSpeech-full-duplex-turn-104h). Like our other entries it is strictly causal and outputs every 80&nbsp;ms.
+Unlike <a href="https://maai-kyoto.github.io/MaAI-v2-TurnBench/v3-large/">MaAI-v3 large</a>, it does not need a GPU: it runs in real time on a CPU.</p>
+<div class="card"><table>
+<tr><th></th><th>test EOT</th><th>test INT</th><th>dev EOT</th><th>dev INT</th></tr>
+<tr class="ours"><td>MaAI-v3 medium+ (this submission)</td><td>–</td><td>–</td><td>0.896</td><td>0.877</td></tr>
+<tr><td>MaAI-v3 medium+ before fine-tuning (the public MaAI model)</td><td>–</td><td>–</td><td>0.894</td><td>0.873</td></tr>
+<tr><td>MaAI-v3 large (our second entry, GPU)</td><td>0.917</td><td>0.907</td><td>0.903</td><td>0.891</td></tr>
+<tr><td>MaAI-v2 (our first entry)</td><td>0.885</td><td>0.871</td><td>0.871</td><td>0.852</td></tr>
+<tr><td>VAP baseline (TurnBench paper)</td><td>0.822</td><td>0.801</td><td>0.804</td><td>0.760</td></tr>
+</table></div>
+<p class="note">AUC at +200&nbsp;ms. Test scores are computed by the TurnBench team at the hidden test decision points (see the
+<a href="https://turnbench.sesame.com/">leaderboard</a>); all other numbers on this page are on the public TurnBench v2 dev set.</p>
+
+<h2>1. Model</h2>
+<p>The model keeps the VAP formulation of MaAI (<a href="https://arxiv.org/abs/2401.04868">Inoue et al., 2024</a>). Each speaker channel is run
+through two frozen streaming speech encoders at 12.5&nbsp;Hz (one output every 80&nbsp;ms), and a VAP transformer reads a learned mix of
+all their layers.</p>
+<ul>
+<li><b>Encoders</b> (frozen): the encoder of the <a href="https://huggingface.co/kyutai/mimi">Mimi</a> neural audio codec (Kyutai; causal,
+12.5&nbsp;Hz; all 9 layers: SEANet and 8 transformer layers) and the cache-aware streaming FastConformer encoder of
+<a href="https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b">Nemotron Speech Streaming 0.6B</a> (NVIDIA; 80&nbsp;ms chunks; all 25 layer outputs).
+Nemotron is an ASR model, but only its encoder states are used: no transcripts, no decoder and no ASR output anywhere.</li>
+<li><b>VAP transformer</b> (trainable): 2 self-attention layers per channel, then 4 cross-channel layers (width 768, 12 heads), as in the original VAP
+(<a href="https://arxiv.org/abs/2205.09812">Ekstedt &amp; Skantze, 2022</a>). Together with the layer mix, 48&nbsp;M trainable parameters.</li>
+<li><b>Outputs</b>: the VAP head (a 256-way distribution over the joint voice activity of both speakers in four future
+bins: 0–0.24, 0.24–0.72, 0.72–1.44 and 1.44–2.4&nbsp;s) and a per-speaker VAD head.</li>
+</ul>
+<div class="arch"><svg viewBox="0 0 1460 240" role="img" aria-label="architecture"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs><rect class="bx io" x="150" y="4" width="462" height="232" rx="12"/><text class="s" x="381" y="20" text-anchor="middle">Frozen speech encoders (12.5 Hz, same weights for both speakers)</text><rect class="bx io" x="2" y="40" width="144" height="50" rx="9"/><text x="74.0" y="61.0" text-anchor="middle">Speaker 1 audio</text><text class="s" x="74.0" y="78.0" text-anchor="middle">16 kHz, causal, +5 ms</text><rect class="bx frz" x="170" y="28" width="280" height="32" rx="9"/><text x="310.0" y="49.0" text-anchor="middle">Mimi (all 9 layers)</text><rect class="bx frz" x="170" y="70" width="280" height="32" rx="9"/><text x="310.0" y="91.0" text-anchor="middle">Nemotron 0.6B (all 25 layers)</text><path class="ar" d="M146,65 C157,65 157,44 168,44"/><path class="ar" d="M146,65 C157,65 157,86 168,86"/><rect class="bx " x="490" y="40" width="110" height="50" rx="9"/><text x="545.0" y="61.0" text-anchor="middle">Layer mix</text><text class="s" x="545.0" y="78.0" text-anchor="middle">learned weights</text><path class="ar" d="M450,44 C470,44 470,59 488,59"/><path class="ar" d="M450,86 C470,86 470,71 488,71"/><path class="ar" d="M600,65 L630,65"/><rect class="bx " x="632" y="40" width="140" height="50" rx="9"/><text x="702.0" y="61.0" text-anchor="middle">Channel</text><text class="s" x="702.0" y="78.0" text-anchor="middle">self-attention</text><rect class="bx io" x="2" y="160" width="144" height="50" rx="9"/><text x="74.0" y="181.0" text-anchor="middle">Speaker 2 audio</text><text class="s" x="74.0" y="198.0" text-anchor="middle">16 kHz, causal, +5 ms</text><rect class="bx frz" x="170" y="148" width="280" height="32" rx="9"/><text x="310.0" y="169.0" text-anchor="middle">Mimi (all 9 layers)</text><rect class="bx frz" x="170" y="190" width="280" height="32" rx="9"/><text x="310.0" y="211.0" text-anchor="middle">Nemotron 0.6B (all 25 layers)</text><path class="ar" d="M146,185 C157,185 157,164 168,164"/><path class="ar" d="M146,185 C157,185 157,206 168,206"/><rect class="bx " x="490" y="160" width="110" height="50" rx="9"/><text x="545.0" y="181.0" text-anchor="middle">Layer mix</text><text class="s" x="545.0" y="198.0" text-anchor="middle">learned weights</text><path class="ar" d="M450,164 C470,164 470,179 488,179"/><path class="ar" d="M450,206 C470,206 470,191 488,191"/><path class="ar" d="M600,185 L630,185"/><rect class="bx " x="632" y="160" width="140" height="50" rx="9"/><text x="702.0" y="181.0" text-anchor="middle">Channel</text><text class="s" x="702.0" y="198.0" text-anchor="middle">self-attention</text><path class="ar" d="M772,65 C784.0,65 784.0,110 796,110"/><path class="ar" d="M772,185 C784.0,185 784.0,140 796,140"/><rect class="bx " x="798" y="100" width="190" height="50" rx="9"/><text x="893.0" y="121.0" text-anchor="middle">Cross-channel</text><text class="s" x="893.0" y="138.0" text-anchor="middle">Transformer</text><path class="ar" d="M988,115 C999.0,115 999.0,65 1010,65"/><path class="ar" d="M988,135 C999.0,135 999.0,185 1010,185"/><rect class="bx " x="1012" y="40" width="190" height="50" rx="9"/><text x="1107.0" y="61.0" text-anchor="middle">VAP head</text><text class="s" x="1107.0" y="78.0" text-anchor="middle">256 states × 4 bins (2.4 s)</text><rect class="bx " x="1012" y="160" width="190" height="50" rx="9"/><text x="1107.0" y="181.0" text-anchor="middle">VAD head</text><text class="s" x="1107.0" y="198.0" text-anchor="middle">per speaker</text><path class="ar" d="M1202,65 L1214,65"/><rect class="bx out" x="1216" y="12" width="236" height="46" rx="9"/><text x="1334.0" y="31.0" text-anchor="middle">EOT(s)</text><text class="s" x="1334.0" y="48.0" text-anchor="middle">other-only activity, 0.72–2.4 s ahead</text><rect class="bx out" x="1216" y="66" width="236" height="46" rx="9"/><text x="1334.0" y="85.0" text-anchor="middle">INT(s)</text><text class="s" x="1334.0" y="102.0" text-anchor="middle">own activity, 0.72–2.4 s ahead</text><rect class="bx frz" x="798" y="214" width="22" height="14" rx="4"/><text class="lg" x="826" y="225">frozen</text><rect class="bx" x="880" y="214" width="22" height="14" rx="4"/><text class="lg" x="908" y="225">trained (48 M)</text><rect class="bx out" x="1090" y="214" width="22" height="14" rx="4"/><text class="lg" x="1118" y="225">TurnBench outputs</text></svg></div>
+
+<h2>2. Training</h2>
+<ul>
+<li><b>Pre-training by distillation</b>: about 6,400 hours of English two-channel dialogue (Seamless Interaction, Fisher English, Open Yap 1K,
+the Switchboard corpus and the Online Conversation Dataset), the same data as for MaAI-v3 large. The teacher is the English
+large model of MaAI v3 (a VAP model on Voxtral Mini 4B Realtime, pre-trained on these data; not fine-tuned on otoSpeech).
+The loss is the sum of a KL divergence to the teacher's 256-state distribution (temperature 2), the VAP loss on soft labels (the
+fraction of each bin in which each speaker is active), a VAD loss and an event loss (binary cross-entropy of the speaker choice at hold/shift, overlap and shift-prediction events).
+The weights with the lowest VAP loss on held-out conversations from the same sources are used. These are the weights
+of the public MaAI v3 English medium+ model; they reach 0.894 (EOT) / 0.873 (INT) on dev.</li>
+<li><b>Fine-tuning</b>: otoSpeech-full-duplex-turn-104h only (the TurnBench training set), with the same split as for our other entries
+(399 conversations for training, 21 held out for validation) and voice activity from the SRT annotations. The same losses, with the
+teacher replaced by our MaAI-v3 large submission (the large model above after its own fine-tuning on these data; temperature 2,
+weight 1); learning rate 2e-5. Training stopped after eight epochs without a lower validation loss, and the final weights are
+those with the lowest otoSpeech validation loss.</li>
+<li>No TurnBench dev or test audio or labels are used for training. Within a run, the weights are chosen by validation
+loss only; the TurnBench dev set was used to choose how the outputs are read and the thresholds.</li>
+</ul>
+<div class="charts">
+<div class="chart"><h4>Pre-training (distillation): VAP loss</h4><div class="legend"><i style="background:var(--blue)"></i>train<i style="background:var(--gold)"></i>validation (64 held-out conversations) · ◆ weights used</div><div id="chart-pre-loss"></div></div>
+<div class="chart"><h4>Fine-tuning: otoSpeech-104h VAP loss</h4><div class="legend"><i style="background:var(--blue)"></i>train<i style="background:var(--gold)"></i>validation (21 held-out conversations) · ◆ submitted</div><div id="chart-ft-loss"></div></div>
+</div>
+<p class="note">VAP loss = KL divergence to the soft labels. One epoch = one pass over the training clips (436,434 clips of 80&nbsp;s for pre-training,
+8,162 for fine-tuning). Hover over a point to see its value.</p>
+
+<h2>3. From VAP outputs to TurnBench probabilities</h2>
+<p>TurnBench asks, for each speaker <i>s</i>, for the probability that <i>s</i>'s turn is ending (EOT) and the probability that <i>s</i>
+is taking the floor (INT). We read both directly from the VAP output (no extra classifier, no calibration):</p>
+<ul>
+<li><b>EOT for speaker <i>s</i></b> = the probability that the <i>other</i> speaker, and only the other speaker, is active in the two far bins
+(0.72–2.4&nbsp;s), normalised over the two speakers: <i>m</i>(other) / (<i>m</i>(other) + <i>m</i>(<i>s</i>)), where <i>m</i>(<i>x</i>) is the probability
+mass of the 256 states in which <i>x</i> is active and the other speaker is silent, summed over the two far bins.</li>
+<li><b>INT for speaker <i>s</i></b> = the mean of <i>s</i>'s own projected activity in the two far bins (0.72–2.4&nbsp;s), i.e. the
+marginal over the 256 states of <i>s</i> being active (MaAI's <code>p_bins</code>), as for MaAI-v2 and MaAI-v3 large.</li>
+</ul>
+<p>Higher values mean "more likely a shift" (EOT) and "more likely an interruption" (INT). For EOT, our earlier entries used <code>p_future</code>
+of the other speaker (which counts overlapping speech as well); with this model it gives 0.893 on dev, and the "other speaker only" reading above gives 0.896.
+Using the near future (<code>p_now</code>, 0–0.72&nbsp;s) instead, as the TurnBench VAP baseline does, gives 0.867 (EOT) / 0.804 (INT) with the same model.</p>
+<p><b>Frame alignment.</b> The model predicts every 80&nbsp;ms; the prediction made with audio up to time <i>t</i> is written to the
+frame ending at <i>t</i> (frame <i>i</i> = [<i>i</i>/12.5, (<i>i</i>+1)/12.5)). Frames past the last prediction repeat it.</p>
+
+<h2>4. Causality</h2>
+<p>Every frame depends only on audio up to the end of that frame:</p>
+<ul>
+<li>The 48&nbsp;kHz audio is resampled to 16&nbsp;kHz with a causal FIR filter (the anti-aliasing filter of
+<code>scipy.signal.resample_poly</code>, applied causally: no look-ahead, 0.625&nbsp;ms delay), as for our other entries.</li>
+<li>Both encoders are causal and run as streams. Nemotron's log-mel features use centred windows, so a step would see less than
+5&nbsp;ms of audio beyond its frame end; as for MaAI-v3 large, we therefore delay the whole input by 5&nbsp;ms (5&nbsp;ms of silence
+prepended, length unchanged). Each conversation is run as one continuous stream, and the VAP transformer attends to the last 30&nbsp;s.</li>
+</ul>
+<p><b>Truncation test.</b> We ran the exact submission pipeline on the first 60&nbsp;s of a dev conversation, and again with the audio
+of both speakers after 30.0&nbsp;s replaced by noise. All 375 outputs for frames ending at or before 30.0&nbsp;s are exactly unchanged
+(difference 0); the first output that changes is the one for the frame ending at 30.08&nbsp;s.</p>
+<p><b>Speed.</b> Running live in <a href="https://github.com/MaAI-Kyoto/MaAI">MaAI</a>, one 80&nbsp;ms step at a time for both speakers, one step takes 51.4&nbsp;ms on 8 cores of an Intel Xeon 6944P CPU (median; 95th percentile 58.9&nbsp;ms; real-time factor 0.65), with the Nemotron weights in 8 bit (MaAI's default on CPU). No GPU is needed.</p>
+
+<h2>5. Thresholds</h2>
+<p>Declared thresholds (chosen on dev, best balanced accuracy at +200&nbsp;ms): <b>EOT 0.2969</b>, <b>INT 0.3245</b> (dev balanced
+accuracy 0.822 and 0.805).</p>
+
+<h2>6. Results</h2>
+<p>TurnBench v2 dev (official scorer):</p>
+<div class="card"><table>
+<tr><th></th><th>+0&nbsp;ms</th><th>+200&nbsp;ms</th><th>+500&nbsp;ms</th><th>bal. acc. @ +200&nbsp;ms</th></tr>
+<tr><td>EOT</td><td>0.884</td><td><b>0.896</b></td><td>0.891</td><td>0.822</td></tr>
+<tr><td>INT</td><td>0.736</td><td><b>0.877</b></td><td>0.933</td><td>0.805</td></tr>
+</table></div>
+<p class="note">Test scores will be added once they are on the leaderboard.</p>
+
+<h2>7. Data and licences</h2>
+<ul>
+<li>Pre-training data: <a href="https://huggingface.co/datasets/facebook/seamless-interaction">Seamless Interaction</a> (CC BY-NC 4.0),
+Fisher English Training Speech Parts 1 and 2 (<a href="https://catalog.ldc.upenn.edu/LDC2004S13">LDC2004S13</a>,
+<a href="https://catalog.ldc.upenn.edu/LDC2005S13">LDC2005S13</a>), <a href="https://theagenticdatacompany.com/open-yap-1k">Open Yap 1K</a>
+(The Agentic Data Company, under its data use agreement), the <a href="https://catalog.ldc.upenn.edu/LDC97S62">Switchboard corpus</a>
+and the <a href="https://www.arxiv.org/abs/2506.21191">Online Conversation Dataset</a>.</li>
+<li>Fine-tuning data: <a href="https://huggingface.co/datasets/otoearth/otoSpeech-full-duplex-turn-104h">otoSpeech-full-duplex-turn-104h</a>
+(oto Speech License v1.0, non-commercial research use). Because of this licence, the fine-tuned weights are not
+released; the weights before fine-tuning are available in <a href="https://github.com/MaAI-Kyoto/MaAI">MaAI</a> (v3, English, medium+).</li>
+<li>Evaluation: TurnBench v2 dev/test (<a href="https://huggingface.co/datasets/mundo-ai/turn-benchmark-dev">mundo-ai/turn-benchmark-dev</a>,
+<a href="https://huggingface.co/datasets/mundo-ai/turn-benchmark-test">mundo-ai/turn-benchmark-test</a>).</li>
+<li>Encoders: <a href="https://huggingface.co/kyutai/mimi">Mimi</a> by Kyutai (CC BY 4.0) and
+<a href="https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b">Nemotron Speech Streaming 0.6B</a> by NVIDIA (NVIDIA Open Model License).
+Teacher: <a href="https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602">Voxtral Mini 4B Realtime</a> by Mistral AI (Apache 2.0).</li>
+</ul>
+
+<h2>References</h2>
+<ol class="refs">
+<li>Freeman Jiang et al. <span class="t">TurnBench: A Multi-Domain Benchmark for Turn-Taking Dynamics in Spoken Dialogue.</span> arXiv preprint, 2026.
+<a href="https://arxiv.org/abs/2608.25218">arXiv:2608.25218</a></li>
+<li>Koji Inoue et al. <span class="t">Real-time and Continuous Turn-taking Prediction Using Voice Activity Projection.</span> International
+Workshop on Spoken Dialogue Systems Technology (IWSDS), 2024. <a href="https://arxiv.org/abs/2401.04868">arXiv:2401.04868</a></li>
+<li>Erik Ekstedt &amp; Gabriel Skantze. <span class="t">Voice Activity Projection: Self-supervised Learning of Turn-taking Events.</span>
+Interspeech, 2022. <a href="https://arxiv.org/abs/2205.09812">arXiv:2205.09812</a></li>
+<li>Mimi: <a href="https://huggingface.co/kyutai/mimi">https://huggingface.co/kyutai/mimi</a></li>
+<li>Nemotron Speech Streaming 0.6B: <a href="https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b">https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b</a></li>
+<li>MaAI: <a href="https://github.com/MaAI-Kyoto/MaAI">https://github.com/MaAI-Kyoto/MaAI</a></li>
+</ol>
+
+<footer>MaAI-v3 medium+ · TurnBench v2 submission · <a href="https://github.com/MaAI-Kyoto/MaAI">MaAI</a></footer>
+</main>
+<script>window.CHART_LABELS={"upd": "epochs", "updates": "epoch", "val": "val", "train": "train", "preLoss": "pre-training validation loss", "ftLoss": "fine-tuning validation loss"};</script>
+<script>
+(function(){
+const C = {"pre_train": [[0.0183, 1.8999], [0.0367, 1.7224], [0.055, 1.6986], [0.0733, 1.6772], [0.0917, 1.6722], [0.11, 1.6482], [0.1283, 1.6632], [0.1466, 1.6376], [0.165, 1.6392], [0.1833, 1.633], [0.2016, 1.6545], [0.22, 1.6428], [0.2383, 1.6492], [0.2566, 1.6287], [0.275, 1.6108], [0.2933, 1.6282], [0.3116, 1.6238], [0.3299, 1.6166], [0.3483, 1.6061], [0.3666, 1.6148], [0.3849, 1.6235], [0.4033, 1.6229], [0.4216, 1.6149], [0.4399, 1.6112], [0.4583, 1.6192], [0.4766, 1.6043], [0.4949, 1.6055], [0.5133, 1.5798], [0.5316, 1.6165], [0.5499, 1.5912], [0.5682, 1.6157], [0.5866, 1.6108], [0.6049, 1.6066], [0.6232, 1.6046], [0.6416, 1.5993], [0.6599, 1.5929], [0.6782, 1.5953], [0.6966, 1.6052], [0.7149, 1.5908], [0.7332, 1.5995], [0.7515, 1.5904], [0.7699, 1.6069], [0.7882, 1.6058], [0.8065, 1.5932], [0.8249, 1.5987], [0.8432, 1.6029], [0.8615, 1.5851], [0.8799, 1.5997], [0.8982, 1.5828], [0.9165, 1.593], [0.9348, 1.5854], [0.9532, 1.593], [0.9715, 1.5983], [0.9898, 1.5903], [1.0082, 1.5797], [1.0265, 1.5879], [1.0448, 1.5969], [1.0632, 1.5878], [1.0815, 1.5867], [1.0998, 1.5816], [1.1182, 1.5739], [1.1365, 1.5864], [1.1548, 1.5736], [1.1731, 1.5913], [1.1915, 1.5855], [1.2098, 1.5785], [1.2281, 1.5689], [1.2465, 1.589], [1.2648, 1.5771], [1.2831, 1.5789], [1.3015, 1.5821], [1.3198, 1.5731], [1.3381, 1.5726], [1.3564, 1.5673], [1.3748, 1.5709], [1.3931, 1.5732], [1.4114, 1.5767], [1.4298, 1.5703], [1.4481, 1.5776], [1.4664, 1.5821], [1.4848, 1.5702], [1.5031, 1.572], [1.5214, 1.577], [1.5398, 1.5746], [1.5581, 1.568], [1.5764, 1.5675], [1.5947, 1.5709], [1.6131, 1.5812], [1.6314, 1.5603], [1.6497, 1.5846], [1.6681, 1.5803], [1.6864, 1.5762], [1.7047, 1.571], [1.7231, 1.5822], [1.7414, 1.5651], [1.7597, 1.5777], [1.778, 1.578], [1.7964, 1.5693]], "pre_val": [[0.0183, 1.6287], [0.0367, 1.586], [0.055, 1.5627], [0.0733, 1.5541], [0.0917, 1.5439], [0.11, 1.5373], [0.1283, 1.5276], [0.1466, 1.5216], [0.165, 1.5168], [0.1833, 1.5126], [0.2016, 1.5109], [0.22, 1.509], [0.2383, 1.5064], [0.2566, 1.5046], [0.275, 1.5029], [0.2933, 1.5002], [0.3116, 1.4974], [0.3299, 1.4957], [0.3483, 1.4939], [0.3666, 1.4927], [0.3849, 1.4907], [0.4033, 1.4888], [0.4216, 1.4879], [0.4399, 1.4867], [0.4583, 1.486], [0.4766, 1.4851], [0.4949, 1.484], [0.5133, 1.483], [0.5316, 1.4825], [0.5499, 1.4815], [0.5682, 1.4805], [0.5866, 1.4793], [0.6049, 1.4786], [0.6232, 1.4779], [0.6416, 1.4767], [0.6599, 1.4758], [0.6782, 1.4751], [0.6966, 1.4746], [0.7149, 1.4742], [0.7332, 1.474], [0.7515, 1.4737], [0.7699, 1.4733], [0.7882, 1.4733], [0.8065, 1.4724], [0.8249, 1.472], [0.8432, 1.4716], [0.8615, 1.4713], [0.8799, 1.4709], [0.8982, 1.4707], [0.9165, 1.4706], [0.9348, 1.4703], [0.9532, 1.4698], [0.9715, 1.4696], [0.9898, 1.4693], [1.0082, 1.4691], [1.0265, 1.469], [1.0448, 1.4686], [1.0632, 1.4682], [1.0815, 1.468], [1.0998, 1.4679], [1.1182, 1.4676], [1.1365, 1.4675], [1.1548, 1.4672], [1.1731, 1.4665], [1.1915, 1.4664], [1.2098, 1.4659], [1.2281, 1.4656], [1.2465, 1.4654], [1.2648, 1.4651], [1.2831, 1.4647], [1.3015, 1.4644], [1.3198, 1.464], [1.3381, 1.4636], [1.3564, 1.4633], [1.3748, 1.4631], [1.3931, 1.4629], [1.4114, 1.4627], [1.4298, 1.4624], [1.4481, 1.4622], [1.4664, 1.462], [1.4848, 1.4617], [1.5031, 1.4612], [1.5214, 1.4611], [1.5398, 1.4608], [1.5581, 1.4606], [1.5764, 1.4604], [1.5947, 1.4601], [1.6131, 1.4599], [1.6314, 1.46], [1.6497, 1.4601], [1.6681, 1.4601], [1.6864, 1.4602], [1.7047, 1.4602], [1.7231, 1.4602], [1.7414, 1.4602], [1.7597, 1.46], [1.778, 1.46], [1.7964, 1.46]], "ft_train": [[0.098, 1.5881], [0.196, 1.4262], [0.294, 1.3993], [0.3921, 1.4051], [0.4901, 1.3697], [0.5881, 1.4], [0.6861, 1.3854], [0.7841, 1.377], [0.8821, 1.3782], [0.9802, 1.3489], [1.0782, 1.3656], [1.1762, 1.3725], [1.2742, 1.3841], [1.3722, 1.3521], [1.4702, 1.3303], [1.5682, 1.3378], [1.6663, 1.3495], [1.7643, 1.3386], [1.8623, 1.358], [1.9603, 1.3177], [2.0583, 1.3484], [2.1563, 1.3574], [2.2543, 1.355], [2.3524, 1.3529], [2.4504, 1.3231], [2.5484, 1.3348], [2.6464, 1.3523], [2.7444, 1.329]], "ft_val": [[0.098, 1.4612], [0.196, 1.3971], [0.294, 1.3884], [0.3921, 1.3807], [0.4901, 1.3775], [0.5881, 1.3733], [0.6861, 1.3704], [0.7841, 1.3698], [0.8821, 1.369], [0.9802, 1.3678], [1.0782, 1.3677], [1.1762, 1.3665], [1.2742, 1.3665], [1.3722, 1.3651], [1.4702, 1.3646], [1.5682, 1.3646], [1.6663, 1.3643], [1.7643, 1.3637], [1.8623, 1.3632], [1.9603, 1.3637], [2.0583, 1.3633], [2.1563, 1.3636], [2.2543, 1.3636], [2.3524, 1.3635], [2.4504, 1.3638], [2.5484, 1.3641], [2.6464, 1.3649], [2.7444, 1.3643]]}, L = window.CHART_LABELS;
+const W=460,H=270,m={l:52,r:58,t:14,b:36};
+function chart(id,o){
+  const el=document.getElementById(id); if(!el) return;
+  const x=v=>m.l+(W-m.l-m.r)*(v-o.xmin)/(o.xmax-o.xmin), y=v=>m.t+(H-m.t-m.b)*(o.ymax-v)/(o.ymax-o.ymin);
+  let g='';
+  for(let k=0;k<=o.ticks;k++){const v=o.ymin+(o.ymax-o.ymin)*k/o.ticks;
+    g+=`<g class="grid"><line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}"/></g><g class="axis"><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${v.toFixed(o.dec)}</text></g>`;}
+  o.xt.forEach(t=>{g+=`<g class="axis"><text x="${x(t)}" y="${H-m.b+18}" text-anchor="middle">${o.xfmt(t)}</text></g>`;});
+  g+=`<g class="axis"><text x="${(m.l+W-m.r)/2}" y="${H-2}" text-anchor="middle">${o.xlabel}</text></g>`;
+  (o.refs||[]).forEach(r=>{g+=`<line class="ref" x1="${m.l}" x2="${W-m.r}" y1="${y(r.v)}" y2="${y(r.v)}" style="stroke:var(${r.c})"/>`;});
+  let pts=[];
+  o.series.forEach(s=>{
+    g+=`<path d="${s.p.map((q,i)=>`${i?'L':'M'}${x(q[0])},${y(q[1])}`).join('')}" fill="none" style="stroke:var(${s.c})" stroke-width="2" stroke-linejoin="round"/>`;
+    s.p.forEach(q=>{const sel=(o.sel!==undefined&&q[0]===o.sel);
+      if(s.dots||sel) pts.push({x:x(q[0]),y:y(q[1]),c:s.c,sh:sel?'d':'c',t:`${s.name} · ${(o.tipfmt||o.xfmt)(q[0])} ${o.xunit}: <b>${q[1].toFixed(o.tipdec)}</b>`});});
+    const q=s.p[s.p.length-1]; g+=`<text class="lab" x="${x(q[0])+8}" y="${y(q[1])+4+(s.dy||0)}" style="fill:var(${s.c})">${s.name}</text>`;
+    if(!s.dots){s.p.forEach(q=>{pts.push({x:x(q[0]),y:y(q[1]),c:s.c,sh:'h',t:`${s.name} · ${(o.tipfmt||o.xfmt)(q[0])} ${o.xunit}: <b>${q[1].toFixed(o.tipdec)}</b>`});});}
+  });
+  pts.forEach((p,i)=>{
+    if(p.sh==='d') g+=`<rect class="pt" x="${p.x-6}" y="${p.y-6}" width="12" height="12" transform="rotate(45 ${p.x} ${p.y})" style="fill:var(${p.c})"/>`;
+    else if(p.sh==='c') g+=`<circle class="pt" cx="${p.x}" cy="${p.y}" r="4.5" style="fill:var(${p.c})"/>`;
+    g+=`<circle class="hit" data-i="${i}" cx="${p.x}" cy="${p.y}" r="${p.sh==='h'?6:12}"/>`;
+  });
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria}">${g}</svg><div class="tip"></div>`;
+  const tip=el.querySelector('.tip'), svg=el.querySelector('svg');
+  svg.querySelectorAll('.hit').forEach(h=>{
+    h.addEventListener('mouseenter',()=>{const p=pts[+h.dataset.i]; tip.innerHTML=p.t;
+      const r=svg.getBoundingClientRect(), k=r.width/W, er=el.getBoundingClientRect();
+      tip.style.left=(r.left-er.left+p.x*k+10)+'px'; tip.style.top=(r.top-er.top+p.y*k-34)+'px'; tip.style.opacity=1;});
+    h.addEventListener('mouseleave',()=>{tip.style.opacity=0;});
+  });
+}
+
+const efmt=v=>v.toFixed(2);
+chart('chart-pre-loss',{xmin:0,xmax:1.8,xt:[0,0.3,0.6,0.9,1.2,1.5,1.8],xfmt:v=>String(v),tipfmt:efmt,xunit:L.upd,xlabel:L.updates,
+  ymin:1.4,ymax:1.9,ticks:5,dec:2,tipdec:4,aria:L.preLoss,sel:1.6131,series:[{name:L.train,p:C.pre_train,c:'--blue'},{name:L.val,p:C.pre_val,c:'--gold',dy:12}]});
+chart('chart-ft-loss',{xmin:0,xmax:2.8,xt:[0,0.5,1,1.5,2,2.5],xfmt:v=>String(v),tipfmt:efmt,xunit:L.upd,xlabel:L.updates,
+  ymin:1.3,ymax:1.65,ticks:7,dec:2,tipdec:4,aria:L.ftLoss,sel:1.8623,series:[{name:L.train,p:C.ft_train,c:'--blue'},{name:L.val,p:C.ft_val,c:'--gold',dy:12}]});
+})();
+</script>
+</body>
+</html>
