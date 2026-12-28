@@ -189,7 +189,7 @@ prepended, length unchanged). Each conversation is run as one continuous stream,
 <p><b>Truncation test.</b> We ran the exact submission pipeline on the first 60&nbsp;s of a dev conversation, and again with the audio
 of both speakers after 30.0&nbsp;s replaced by noise. All 375 outputs for frames ending at or before 30.0&nbsp;s are exactly unchanged
 (difference 0); the first output that changes is the one for the frame ending at 30.08&nbsp;s.</p>
-<p><b>Speed.</b> Running live in <a href="https://github.com/MaAI-Kyoto/MaAI">MaAI</a>, one 80&nbsp;ms step at a time for both speakers, one step takes 51.4&nbsp;ms on 8 cores of an Intel Xeon 6944P CPU (median; 95th percentile 58.9&nbsp;ms; real-time factor 0.65), with the Nemotron weights in 8 bit (MaAI's default on CPU). No GPU is needed.</p>
+<p><b>Speed.</b> Running live in <a href="https://github.com/MaAI-Kyoto/MaAI">MaAI</a>, one 80&nbsp;ms step at a time for both speakers (including the log-mel feature extraction), one step takes 51.4&nbsp;ms on 8 cores of an Intel Xeon 6944P CPU (median; 95th percentile 58.9&nbsp;ms; real-time factor 0.65), measured over a 60-second conversation streamed three times, with the Nemotron weights in 8 bit (MaAI's default on CPU). No GPU is needed.</p>
 
 <h2>5. Thresholds</h2>
 <p>Declared thresholds (chosen on dev, best balanced accuracy at +200&nbsp;ms): <b>EOT 0.2969</b>, <b>INT 0.3245</b> (dev balanced

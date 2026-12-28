@@ -184,7 +184,7 @@ TurnBench の VAP ベースラインと同じく近い未来（<code>p_now</code
 </ul>
 <p><b>途中から音声を置き換える実験</b>：dev の 1 会話の冒頭 60 秒について、元の音声と、30.0 秒より後ろを両話者とも雑音に置き換えた音声を、提出と同じ手順で推論しました。
 30.0 秒までに終わるフレームの出力 375 個は、すべて完全に一致しました（差 0）。値が変わるのは、30.08 秒で終わるフレームからです。</p>
-<p><b>速さ</b>：<a href="https://github.com/MaAI-Kyoto/MaAI">MaAI</a> でリアルタイムに 80&nbsp;ms ずつ両話者を処理すると、1 ステップの処理時間は Intel Xeon 6944P の 8 コアで中央値 51.4&nbsp;ms（95 パーセンタイル 58.9&nbsp;ms、実時間比 0.65）でした。Nemotron の重みは 8 ビット（MaAI の CPU での既定）です。MaAI-v3 large と違い、GPU は要りません。</p>
+<p><b>速さ</b>：<a href="https://github.com/MaAI-Kyoto/MaAI">MaAI</a> でリアルタイムに 80&nbsp;ms ずつ両話者を処理すると（ログメル特徴量の計算を含む）、1 ステップの処理時間は Intel Xeon 6944P の 8 コアで中央値 51.4&nbsp;ms（95 パーセンタイル 58.9&nbsp;ms、実時間比 0.65）でした（60 秒の会話を 3 回流して測定）。Nemotron の重みは 8 ビット（MaAI の CPU での既定）です。MaAI-v3 large と違い、GPU は要りません。</p>
 
 <h2>5. しきい値</h2>
 <p>宣言したしきい値は <b>EOT 0.2969</b>、<b>INT 0.3245</b> です。dev で、+200&nbsp;ms の balanced accuracy が最大になる値を選びました
