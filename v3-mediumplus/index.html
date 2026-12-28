@@ -121,6 +121,22 @@ Unlike <a href="https://maai-kyoto.github.io/MaAI-v2-TurnBench/v3-large/">MaAI-v
 <p class="note">AUC at +200&nbsp;ms. Test scores are computed by the TurnBench team at the hidden test decision points (see the
 <a href="https://turnbench.sesame.com/">leaderboard</a>); all other numbers on this page are on the public TurnBench v2 dev set.</p>
 
+<h2>Changes from MaAI-v3 large</h2>
+<ul>
+<li><b>Model</b>: two frozen streaming speech encoders (Mimi and Nemotron Speech Streaming 0.6B) and a VAP transformer of
+48&nbsp;M trained parameters, instead of a 4.4&nbsp;B-parameter speech LLM with LoRA. It runs in real time on a CPU.</li>
+<li><b>Distillation</b>: new. The model learns the 256-state distribution of a teacher (KL divergence, temperature 2): the English
+large model of MaAI v3 in pre-training, and our MaAI-v3 large submission in fine-tuning.</li>
+<li><b>Soft labels</b>: the VAP loss is a KL divergence to soft labels, the fraction of each bin in which each speaker is active,
+instead of the cross-entropy of the one 256-state class (MaAI-v3 large). Frames at hold/shift, overlap and shift-prediction
+events count more.</li>
+<li><b>Event loss</b>: new. At those events, a binary cross-entropy of which speaker the model expects to be speaking alone.</li>
+<li><b>EOT readout</b>: the probability that only the other speaker is speaking 0.72&ndash;2.4&nbsp;s ahead (exclusive activity), instead
+of the other speaker's <code>p_future</code>, which also counts overlapping speech: 0.896 instead of 0.893 on dev at +200&nbsp;ms.
+INT is read as before.</li>
+<li>Thresholds are chosen on dev as before, for this model's outputs.</li>
+</ul>
+
 <h2>1. Model</h2>
 <p>The model keeps the VAP formulation of MaAI (<a href="https://arxiv.org/abs/2401.04868">Inoue et al., 2024</a>). Each speaker channel is run
 through two frozen streaming speech encoders at 12.5&nbsp;Hz (one output every 80&nbsp;ms), and a VAP transformer reads a learned mix of

@@ -120,6 +120,20 @@ TurnBench の学習用データ（otoSpeech-full-duplex-turn-104h）で finetune
 <p class="note">+200&nbsp;ms での AUC です。test の点数は TurnBench の運営が非公開の判定点で採点し、
 <a href="https://turnbench.sesame.com/">リーダーボード</a>に載せるものです。ほかの数値は、すべて公開されている TurnBench v2 の dev セットでの値です。</p>
 
+<h2>MaAI-v3 large からの変更点</h2>
+<ul>
+<li><b>モデル</b>：44 億パラメータの音声 LLM ＋ LoRA の代わりに、凍結した 2 つのストリーミング音声エンコーダー（Mimi と
+Nemotron Speech Streaming 0.6B）と、学習するパラメータ 4,800 万の VAP の Transformer。CPU でリアルタイムに動く。</li>
+<li><b>蒸留</b>：新しく足した。教師の 256 状態の分布を学ぶ（KL ダイバージェンス、温度 2）。教師は、事前学習では MaAI v3 の英語の
+large モデル、finetune では 2 つ目の提出の MaAI-v3 large。</li>
+<li><b>ソフトラベル</b>：VAP の損失を、256 状態のうち正解の 1 つへの交差エントロピー（MaAI-v3 large）から、ソフトラベル（各区間のうち
+各話者が話している割合）への KL ダイバージェンスに変えた。継続・交代、重なり、交代の予測のイベントのフレームは重く数える。</li>
+<li><b>イベントの損失</b>：新しく足した。上のイベントで、どちらの話者だけが話すと予測しているかの二値交差エントロピー。</li>
+<li><b>EOT の読み方</b>：相手の <code>p_future</code>（2 人が重なって話す場合も含む）から、0.72–2.4 秒先に<i>相手だけ</i>が話している
+確率（excl）に変えた。dev の +200&nbsp;ms で 0.893 から 0.896 になる。INT の読み方は同じ。</li>
+<li>しきい値は、これまでと同じく dev で、このモデルの出力に合わせて選び直した。</li>
+</ul>
+
 <h2>1. モデル</h2>
 <p>MaAI の VAP の考え方（<a href="https://arxiv.org/abs/2401.04868">Inoue et al., 2024</a>）はそのままに、音声エンコーダーを 2 つの凍結したストリーミング
 音声エンコーダーにしたモデルです。どちらも 12.5&nbsp;Hz（80&nbsp;ms ごとに 1 回出力）で動きます。話者ごとのチャネルを別々にエンコーダーに通し、
